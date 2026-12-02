@@ -37,6 +37,7 @@ export function CharityReportSignIn({ onAuthenticated, next, notification }: { o
   }
   return <div>
     <h2>{signup ? "Create a SORP report account" : "Sign in to your SORP report workspace"}</h2>
+    <ol aria-label="Sign-in options"><li>Google <small>Not available here yet</small></li><li>Apple <small>Not available here yet</small></li><li>Email</li></ol>
     <p>Use the same verified email as My Impact Director to access reviews linked to that email.</p>
     <form onSubmit={submit} aria-busy={busy}>
       {signup && <label>Name <input name="name" autoComplete="name" required minLength={2} maxLength={120} /></label>}
