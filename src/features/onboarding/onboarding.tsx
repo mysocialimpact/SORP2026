@@ -71,7 +71,7 @@ function publicLink(value: string) {
     return "";
   }
 }
-export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbox?: boolean }) {
+export function Onboarding({ previewEmailSandbox = false, signedInEnrichment = false, onAccountCreated }: { previewEmailSandbox?: boolean; signedInEnrichment?: boolean; onAccountCreated?: () => void }) {
   const audience = useSyncExternalStore(subscribeAudience, readAudience, serverAudience);
   const [previewVerificationUrl, setPreviewVerificationUrl] = useState("");
   const params = useSearchParams(),
@@ -463,7 +463,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
   }
   async function createAccount(event: FormEvent) {
     event.preventDefault();
-    if (lock.current) return;
+    if (lock.current || signedInEnrichment) return;
     if (!canCreateAccount(currentState.current) || !readAudience()) {
       setAccountError("Add your details, choose your connection to the charity and confirm its official record first.");
       return;
@@ -523,6 +523,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
         return;
       }
       setAccountCreated(true);
+      onAccountCreated?.();
       if (service) {
         try {
           await post("complete", { fields: currentState.current.facts });
@@ -708,7 +709,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
           <div className="onboarding-welcome-copy">
             <p className="onboarding-welcome-lead">A better understanding of your charity starts here.</p>
             <p>Explore useful tools and fresh insights. Help your charity prepare for what’s ahead.</p>
-            <p className="onboarding-welcome-promise">One free account for one charity. Your progress is saved, ready for whenever you return.</p>
+            <p className="onboarding-welcome-promise">{signedInEnrichment ? "Optional. Continue to the free tools whenever you’re ready." : "One free account for one charity. Your progress is saved, ready for whenever you return."}</p>
           </div>
           <svg className="onboarding-welcome-art" aria-hidden="true" viewBox="0 0 180 180" fill="none">
             <circle cx="92" cy="88" r="56" fill="#d9f19a" />
@@ -734,7 +735,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
               <Arrow diagonal />
             </button>
           </div>
-          <div className="onboarding-entry-note"><span>No card required.</span><p>Already registered? <Link href={`/login/?next=${encodeURIComponent(destination)}`}>Log in</Link></p></div>
+          <div className="onboarding-entry-note"><span>No card required.</span>{signedInEnrichment ? <Link href={destination}>Skip to the free tools →</Link> : <p>Already registered? <Link href={`/login/?next=${encodeURIComponent(destination)}`}>Log in</Link></p>}</div>
         </section>
         <section id="onboarding-session" className="onboarding-session" hidden={!begun} tabIndex={-1} aria-label={mode === "conversation" ? "Your conversation and live form" : "Your essential details"}>
           <fieldset className="onboarding-audience"><legend>Your connection to the charity</legend>
@@ -783,7 +784,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
               )}
               {!completed && !["registration", "charity"].includes(objective) && <button type="button" className="onboarding-skip" disabled={busy} onClick={() => void send(undefined, true)}>Skip this question</button>}
               {accountReady && <div className="onboarding-choice">
-                {accountCreated ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="button" className="onboarding-primary" disabled={busy} onClick={() => setAccountOpen(true)}>Get started →</button>}
+                {accountCreated || signedInEnrichment ? <Link className="onboarding-primary" href={destination}>Continue to the free tools →</Link> : <button type="button" className="onboarding-primary" disabled={busy} onClick={() => setAccountOpen(true)}>Get started →</button>}
                 {!completed && <button type="button" className="onboarding-text-button" disabled={busy} onClick={() => draftRef.current?.focus()}>Keep chatting ↓</button>}
                 {completed && state.turns < TOTAL_TURN_CAP && <button type="button" className="onboarding-text-button" onClick={() => setEditingComplete(true)}>Anything to add?</button>}
               </div>}
@@ -796,7 +797,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
             </div>
             <div className="profile-progress" role="progressbar" aria-label="Required details" aria-valuenow={count} aria-valuemin={0} aria-valuemax={4}><span style={{ width: `${count / 4 * 100}%` }} /></div>
             <div className="profile-milestones" aria-hidden="true">{[...essentialKeys, "charity", "connection"].map((key, index) => <span key={key} className={(index < 2 ? fieldComplete(key as FieldKey) : key === "charity" ? !!selected : !!audience) ? "achieved" : ""}>{index < 2 ? labels[key as FieldKey] : key === "charity" ? "Charity" : "Connection"}</span>)}</div>
-            <form id="onboarding-profile-form" onSubmit={e => { e.preventDefault(); if (accountReady) setAccountOpen(true); }}>
+            <form id="onboarding-profile-form" onSubmit={e => { e.preventDefault(); if (accountReady && !signedInEnrichment) setAccountOpen(true); }}>
               <fieldset>
                 <legend>Your details</legend>
                 <div className="profile-fields">
@@ -828,14 +829,14 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
                 </label>)}
               </fieldset>
               <div className="profile-next">
-                {accountCreated ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="submit" className="onboarding-primary" disabled={!accountReady || busy}>Get started <span>→</span></button>}
+                {accountCreated || signedInEnrichment ? <Link className="onboarding-primary" href={destination}>Continue to the free tools →</Link> : <button type="submit" className="onboarding-primary" disabled={!accountReady || busy}>Get started <span>→</span></button>}
                 <p>{accountCreated ? "Ready when you are. Everything else is optional." : accountReady ? "Create your free account. No payment required." : "Add your name, email, connection and confirmed charity."}</p>
               </div>
             </form>
             <p className="profile-destination">Next: <strong>{product}</strong></p>
           </aside>
         </div>
-        {(accountReady || accountCreated) && <aside className="onboarding-next-bar" aria-label="Your next step"><span>{accountCreated ? "Everything is saved. You’re ready to explore." : "Your essentials are ready. Make your account yours."}</span>{accountCreated ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="button" className="onboarding-primary" onClick={() => setAccountOpen(true)}>Secure my account →</button>}</aside>}
+        {(signedInEnrichment || accountReady || accountCreated) && <aside className="onboarding-next-bar" aria-label="Your next step"><span>{signedInEnrichment ? "Your introduction is optional." : accountCreated ? "Everything is saved. You’re ready to explore." : "Your essentials are ready. Make your account yours."}</span>{accountCreated || signedInEnrichment ? <Link className="onboarding-primary" href={destination}>Continue to the free tools →</Link> : <button type="button" className="onboarding-primary" onClick={() => setAccountOpen(true)}>Secure my account →</button>}</aside>}
         </section>
         <footer className="onboarding-footer"><span>My Social Impact × The Ideas Shed</span><span>One account. Greater impact.</span></footer>
       </div>
