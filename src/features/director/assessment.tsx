@@ -3,7 +3,7 @@ import { loadSharedContext } from "@/features/onboarding/shared-context";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AccountGateway } from "@/components/account-gateway";
 import { useRouter } from "next/navigation";
-import { currentAccountDestination, registrationHref } from "@/lib/account-navigation";
+import { currentAccountDestination, registrationHref, signInHref } from "@/lib/account-navigation";
 import {
   ANCHORS,
   AREAS,
@@ -36,7 +36,7 @@ function downloadText(text: string, filename: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function DirectorAssessment({ autoStart = false }: { autoStart?: boolean }) {
+export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoStart?: boolean; inlineOwnerId?: string }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [owner, setOwner] = useState<Owner | null>(null);
@@ -73,13 +73,16 @@ export function DirectorAssessment({ autoStart = false }: { autoStart?: boolean 
         const data = await response.json();
         if (controller.signal.aborted) return;
         if (response.status === 401) {
-          router.replace(registrationHref(currentAccountDestination("/my-impact-director/workspace/#assessment")));
+          router.replace(inlineOwnerId
+            ? signInHref("/my-impact-director/#ai-readiness")
+            : registrationHref(currentAccountDestination("/my-impact-director/workspace/#assessment")));
           return;
         } else {
           if (!response.ok || !data.account?.id)
             throw new Error(
               data.error || "Saved progress could not be checked.",
             );
+          if (inlineOwnerId && inlineOwnerId !== data.account.id) throw new Error("Your signed-in account changed. Reopen the assessment to continue.");
           setOwner(data.account);
           revision.current = data.progress?.revision || 0;
           const remote = validDraft(data.progress?.data)
@@ -115,7 +118,7 @@ export function DirectorAssessment({ autoStart = false }: { autoStart?: boolean 
               ? "Saved snapshot opened from your account."
               : "Signed in. Your progress will save to your account.",
           );
-          const local = readDraft(GUEST);
+          const local = inlineOwnerId ? null : readDraft(GUEST);
           if (local && local.step >= 0) setGuest(local);
         }
         setReady(true);
@@ -128,7 +131,7 @@ export function DirectorAssessment({ autoStart = false }: { autoStart?: boolean 
         }
       });
     return () => controller.abort();
-  }, [autoStart, router]);
+  }, [autoStart, inlineOwnerId, router]);
   useEffect(() => {
     function activate() {
       if (window.location.hash === "#assessment") setExpanded(true);

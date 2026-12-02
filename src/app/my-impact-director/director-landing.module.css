@@ -48,3 +48,5 @@
 .people p:not(.eyebrow){margin-top:16px}
 @media(max-width:760px){.heroInner,.split,.people,.page .steps,.page .options{grid-template-columns:1fr}.heroInner{min-height:auto}.hero h1{font-size:clamp(3rem,12.8vw,6.5rem)}.hero .signature{margin-top:15px}.page .steps,.page .options{gap:12px}.people figure img{max-width:250px}}
 @media(min-width:701px) and (max-width:1000px){:global(body):has(.page) :global(.product-folder-tabs){overflow-x:auto;scrollbar-width:thin}}
+
+.page .readinessAction{margin-top:24px}.page .readinessAction button{font:inherit;font-weight:750;cursor:pointer}.page .readinessAction button:disabled{cursor:wait;opacity:.8}.page .readinessAction p{margin:10px 0}.page [id="ai-readiness"] .split p+p{margin-top:12px}
