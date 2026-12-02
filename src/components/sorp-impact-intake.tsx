@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent } from "react";
+import { readAudience, writeAudience, subscribeAudience, serverAudience } from "@/lib/audience-preference";
+import { CharityReviewProgress } from "./charity-review-progress";
 import { CharityReportSignIn } from "./charity-report-sign-in";
 import styles from "./sorp-impact-intake.module.css";
 
@@ -21,8 +23,9 @@ export async function sorpReviewRequest<T>(action: string, input: unknown = {}, 
 
 export function SorpImpactIntake({ signedIn }: { signedIn: boolean }) {
   const [authenticated, setAuthenticated] = useState(signedIn);
-  const [login, setLogin] = useState(false);
-  const markAuthenticated = useCallback(() => { setAuthenticated(true); setLogin(false); }, []);
+  const [reportId, setReportId] = useState<string | null>(null);
+  const audience = useSyncExternalStore(subscribeAudience, readAudience, serverAudience);
+  const markAuthenticated = useCallback(() => setAuthenticated(true), []);
   const input = useRef<HTMLInputElement>(null);
   const transfer = useRef<Transfer | null>(null);
   const [source, setSource] = useState<"upload" | "search">("upload");
@@ -65,7 +68,7 @@ export function SorpImpactIntake({ signedIn }: { signedIn: boolean }) {
 
   async function findReports(event: FormEvent) {
     event.preventDefault();
-    if (!authenticated) { setLogin(true); return; }
+    if (!authenticated || !audience || reportId) return;
     setBusy(true);
     setError("");
     setCandidates(null);
@@ -80,7 +83,7 @@ export function SorpImpactIntake({ signedIn }: { signedIn: boolean }) {
   async function startReview(event: FormEvent) {
     event.preventDefault();
     if (!consent || busy || !(source === "upload" ? file : selected)) return;
-    if (!authenticated) { setLogin(true); return; }
+    if (!authenticated || !audience || reportId) return;
     setBusy(true);
     setError("");
     try {
@@ -109,14 +112,22 @@ export function SorpImpactIntake({ signedIn }: { signedIn: boolean }) {
         ({ id } = await sorpReviewRequest<{ id: string }>("finish", { id: t.id, consent: true, qualityConsent: false }));
         setProgress(100);
       } else return;
-      window.location.assign(`/charity-impact-reports/workspace/${encodeURIComponent(id)}/`);
+      setReportId(id);
     } catch (e) { setError(e instanceof Error ? e.message : "Your report could not be submitted. Please try again."); }
     finally { setBusy(false); }
   }
 
+  if (!authenticated) return <section id="submit-a-report" className={styles.intake}><p>Sign in first to keep your report and results private.</p><CharityReportSignIn onAuthenticated={markAuthenticated} /></section>;
   return <section id="submit-a-report" aria-labelledby="charity-intake-title" className={styles.intake}>
     <h2 id="charity-intake-title">Start with your existing report</h2>
-    <p>Submit it once, then choose from three free digital assessments.</p>
+    <p>Submit it once for three digital assessments, subject to your existing free review allowance.</p>
+    <fieldset>
+      <legend>Your connection to the charity</legend>
+      <label><input type="radio" name="report-audience" checked={audience === "charity"} onChange={() => writeAudience("charity")} /> I represent a charity</label>
+      <label><input type="radio" name="report-audience" checked={audience === "adviser"} onChange={() => writeAudience("adviser")} /> I advise a charity</label>
+      {audience && <p><a href="/get-started/">Have a conversation or fill in the essentials in the SORP introduction</a>.</p>}
+    </fieldset>
+    {audience && !reportId && <>
 
       <div className={styles.actions}>
         <button className={styles.choice} type="button" onClick={() => setSource("upload")} aria-pressed={source === "upload"} disabled={busy}>Upload a report</button>
@@ -145,10 +156,8 @@ export function SorpImpactIntake({ signedIn }: { signedIn: boolean }) {
         </button>
         {busy && progress > 0 && <progress value={progress} max={100} aria-label="Upload progress" />}
       </form>
-    {login && !authenticated && <section aria-label="Sign in to SORP before sending your report">
-      <p>Your report stays on this device until you sign in and submit it.</p>
-      <CharityReportSignIn onAuthenticated={markAuthenticated} />
-    </section>}
+    </>}
+    {reportId && <CharityReviewProgress reportId={reportId} request={sorpReviewRequest} />}
     {error && <p role="alert">{error}</p>}
   </section>;
 }
