@@ -10,12 +10,14 @@ export const platformPlans = [
       "Full Are You SORP Ready? assessment",
       "Ask SORP and an initial automated report review",
       "Introductory Social Impact Excellence guidance",
+      "My Impact Director AI Readiness assessment",
     ],
     details: [
       "Complete the full SORP readiness journey and keep your result in your account.",
       "Ask three free SORP questions with official references.",
       "Upload one report for three digital reviews: Social Impact Claims Code, Social Impact Excellence and the Impact Design Review.",
       "Use the introductory Social Impact Excellence maturity assessment and its guidance.",
+      "Get a free AI Readiness snapshot through My Impact Director.",
       "Save progress and see available products through one basic platform account.",
       "Human review, advice and implementation support are optional and charged separately.",
     ],
@@ -74,10 +76,10 @@ export const platformPlans = [
       "Tailored onboarding and support",
     ],
     details: [
-      "Bespoke human-led support and partnership scoping are available by arrangement today.",
+      "Discuss a tailored software brief; scope and fees are agreed individually.",
       "Potential software scope can include larger teams, client portfolios and high-volume usage.",
       "Advanced integrations and organisation-specific platform requirements are subject to discovery and agreement; they are not off-the-shelf features today.",
-      "Onboarding, support, ongoing advice and Impact Director relationships are priced to the agreed scope.",
+      "Ongoing human help from My Impact Director is a separate service.",
     ],
   },
 ] as const;

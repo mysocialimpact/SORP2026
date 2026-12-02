@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { bookingServices, type BookingServiceId } from "../booking-config";
 import { site } from "@/lib/site";
+import { allProducts } from "@/lib/products";
+import { impactDirectorTiers } from "@/lib/impact-director-pricing";
 import { PlatformPlans } from "@/components/platform-plans";
 import { HomepageContribution } from "@/components/voluntary-contribution";
 import s from "./pricing.module.css";
@@ -12,46 +14,76 @@ export const metadata: Metadata = {
   ...(site.live ? { alternates: { canonical: "/pricing/" } } : {}),
 };
 
-const sessions: Record<BookingServiceId, [string, string]> = {
-  free: ["Is this right for us?", "A short conversation about your next step. No documents are read beforehand."],
-  readiness: ["Talk through our readiness", "We read your completed assessment and comments before the meeting, then help you prioritise the gaps."],
-  wider: ["Look at our evidence too", "A prepared readiness session, plus a light pre-read of one impact report or other evidence source."],
+const freeTools: Record<string, { outcome: string; copy: string; action: string; anchor?: string }> = {
+  "sorp-ready": { outcome: "Get a readiness assessment", copy: "See where your charity stands on SORP 2026 and what to do next. Save your progress and return when you like.", action: "Check your SORP readiness" },
+  "ask-sorp": { outcome: "Ask 3 free questions", copy: "Get clear answers with references to the official SORP guidance, from accounting to reporting impact.", action: "Ask a SORP question" },
+  "charity-impact-reports": { outcome: "Get 3 digital reviews from 1 report", copy: "Upload one impact report. Get separate reviews of your claims, how you manage impact, and the report’s design and storytelling.", action: "Review your impact report" },
+  "social-impact-excellence": { outcome: "See how you manage impact", copy: "Use the introductory maturity assessment to see what you do well and where to focus next.", action: "Explore Social Impact Excellence" },
+  "my-impact-director": { outcome: "Get an AI Readiness snapshot", copy: "Answer 21 questions about how your team uses technology, data and AI. See where you’re ready and what to try next.", action: "Check your AI readiness", anchor: "#ai-readiness" },
 };
-const freeTools = [
-  ["/are-you-sorp-ready/", "Check your readiness", "Complete the assessment and save your result."],
-  ["/ask-sorp/", "Ask three questions", "Get plain-English answers with references to the official guidance."],
-  ["/charity-impact-reports/", "Review one impact report", "One upload gives you three digital reviews, covering claims, impact management and design."],
-  ["/social-impact-excellence/", "Explore Social Impact Excellence", "Try the introductory maturity assessment and guidance."],
-] as const;
 
 export default function Pricing() {
   return <main id="main" className={s.page}>
-    <header className={s.cover}><div className={s.frame}>
-      <p className={s.kicker}>SORP 2026 / Pricing</p>
-      <h1>Start free.<br/><em>Get help where it counts.</em></h1>
-      <p className={s.lead}>One charity can use the public beta without a card. You don’t have to subscribe, book a call or contribute to see your results.</p>
-      <nav aria-label="On this pricing page" className={s.jumps}><a href="#free">Free tools ↓</a><a href="#plans">Software plans ↓</a><a href="#support">Human support ↓</a><a href="#home-support">Contribute ↓</a></nav>
-    </div></header>
+    <header className={s.cover}>
+      <div className={s.frame}>
+        <p className={s.eyebrow}>SORP 2026 Pricing</p>
+        <h1>Start free. <span>Get help when you need it.</span></h1>
+        <p className={s.lead}>Use the tools yourself or work with an Impact Director. You don’t need to subscribe, book a call or contribute to see your free results.</p>
+        <nav aria-label="On this pricing page" className={s.jumps}>
+          <a href="#free">Free tools <span aria-hidden="true">↓</span></a>
+          <a href="#plans">Software plans <span aria-hidden="true">↓</span></a>
+          <a href="#support">Human support <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </header>
     <div className={s.frame}>
-      <section className={s.section} id="free"><p className={s.kicker}>01 / Available now</p>
-        <h2>What’s free in the public beta?</h2><p>Create a free account for one charity to keep your work and come back to it.</p>
-        <div className={s.tools}>{freeTools.map(([url,name,copy])=><Link href={url} key={url}><strong>{name} <span aria-hidden="true">↗</span></strong><span>{copy}</span></Link>)}</div>
+      <section className={s.section} id="free" aria-labelledby="pricing-free">
+        <div className={s.sectionIntro}>
+          <div><p className={s.eyebrow}>Open now · Free public beta</p><h2 id="pricing-free">Five tools. <span>Free to start.</span></h2></div>
+          <p><strong>One free account for one charity. No card needed.</strong> Sign in or create an account to use the tools and keep your results in one place.</p>
+        </div>
+        <ul className={s.tools}>
+          {allProducts.map(product => {
+            const tool = freeTools[product.slug];
+            if (!tool) return null;
+            return <li key={product.slug} className={s.tool} style={{ "--product-accent": product.tabColour } as CSSProperties}>
+              <div className={s.toolBrand}><span aria-hidden="true">{product.number}</span><h3>{product.name}</h3></div>
+              <p className={s.outcome}>{tool.outcome}</p>
+              <p className={s.toolCopy}>{tool.copy}</p>
+              <Link className={s.toolAction} href={product.href + (tool.anchor || "")}>{tool.action} <span aria-hidden="true">↗</span></Link>
+              {product.slug === "sorp-ready" && <Link className={s.quietLink} href="/are-you-sorp-ready/review/booking/?session=10">Prefer to talk it through?</Link>}
+            </li>;
+          })}
+        </ul>
       </section>
-      <section className={s.section} id="plans"><p className={s.kicker}>02 / Software</p>
-        <h2>Which plan fits?</h2><p>Only the free beta is open today. These are planned monthly prices for Plus and Adviser, not subscriptions you can buy now. Final terms and usage limits will be published before launch.</p>
-        <PlatformPlans />
+      <section className={s.section} id="plans" aria-labelledby="pricing-plans">
+        <div className={s.sectionIntro}>
+          <div><p className={s.eyebrow}>Self-service tools</p><h2 id="pricing-plans">Software subscriptions</h2></div>
+          <p><strong>Plus and Adviser are planned, not on sale.</strong> The monthly prices below are planned rates. We’ll publish usage limits and final terms before launch. The free beta is open now.</p>
+        </div>
+        <PlatformPlans paidSoftwareOnly />
       </section>
-      <section className={s.section} id="support"><p className={s.kicker}>03 / Human support</p>
-        <h2>Book a conversation, not a subscription.</h2><p>If you want a second pair of eyes, choose a one-off session with My Social Impact. Compare what’s included before choosing a time.</p>
-        <div className={s.sessions}>{bookingServices.map(service=> <article key={service.id}>
-          <p className={s.kicker}>{service.duration} minutes · One-off</p><strong className={s.fee}>{service.priceMinor === 0 ? "Free" : '£'+service.priceMinor/100}</strong><h3>{sessions[service.id][0]}</h3><p>{sessions[service.id][1]}</p>
-          <Link href={'/are-you-sorp-ready/review/booking/?session='+service.duration}>View {service.duration}-minute session →</Link>
-        </article>)}</div>
-        <div className={s.extra}><div><h3>Practical implementation</h3><p>From £250 by agreement, for help putting changes into practice after your review.</p><Link href="/contact/">Discuss a project →</Link></div>
-        <div><h3>Written charity impact report review</h3><p>£100 for written feedback on your impact report and a 60-minute discussion. This is separate from the readiness session. Online payment for this review is paused.</p><Link href="/charity-impact-reports/review/human/">See how to arrange the review →</Link></div></div>
-        <aside className={s.director}><p className={s.kicker}>By arrangement / Ongoing human support</p><h3>My Impact Director</h3><p>Work with a person on your charity’s evidence, decisions and reporting over time. This is a scoped service, not a SORP software subscription or the free automated report review.</p><p>Indicative monthly fees start from £149 for light-touch support, £495 for ongoing support or £1,500 for embedded support. Your quote confirms the scope, fee and any applicable VAT.</p><Link href="/my-impact-director/#director-pricing">Explore My Impact Director support →</Link></aside>
+      <section className={s.section} id="support" aria-labelledby="pricing-support">
+        <div className={s.director}>
+          <div className={s.sectionIntro}>
+            <div><p className={s.eyebrow}>My Impact Director · Ongoing human support</p><h2 id="pricing-support">Work with a real Impact Director.</h2></div>
+            <p>AI can help sort the evidence. Your Impact Director brings experience and judgement to help your team decide what to change and follow through.</p>
+          </div>
+          <ul className={s.tiers}>
+            {impactDirectorTiers.map(tier => <li key={tier.id} className={s.tier}>
+              <h3>{tier.shortTitle}</h3>
+              <p className={s.fee}>{tier.id === "embedded" && <span>From </span>}<strong>{tier.price}</strong> <small>/ month</small></p>
+              <p>{tier.detail}</p>
+            </li>)}
+          </ul>
+          <div className={s.directorFoot}>
+            <p>Indicative monthly fees in GBP for human support, separate from SORP software. We confirm scope, price and any applicable VAT in your quote.</p>
+            <Link className={s.directorLink} href="/my-impact-director/#director-pricing">Explore My Impact Director support <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+        <p className={s.footnote}>Need something more specific? <Link href="/contact/">Ask about bespoke support</Link> or <Link href="/charity-impact-reports/review/human/">see the one-off written impact report review</Link>.</p>
       </section>
+      <HomepageContribution variant="pricing" className={s.give} />
     </div>
-    <HomepageContribution mission />
   </main>;
 }

@@ -5,6 +5,7 @@ import { FolderHero } from "@/components/folder-hero";
 import { LandingAssessment } from "@/features/director/landing-assessment";
 import { DirectorToolsLink } from "@/features/director/tools-link";
 import { DirectorBooking } from "@/features/director/booking";
+import { impactDirectorTiers } from "@/lib/impact-director-pricing";
 import { site } from "@/lib/site";
 import s from "./director-landing.module.css";
 
@@ -16,11 +17,6 @@ export const metadata: Metadata = {
 
 const reports = "/charity-impact-reports/";
 const contact = "mailto:marcus@mysocialimpact.org?subject=My%20Impact%20Director%20%E2%80%94%20ongoing%20support";
-const support = [
-  { title: "Light-touch Impact Director", price: "£149", detail: "Periodic guidance and a professional point of contact. Useful when you manage impact in-house and want someone to test your thinking." },
-  { title: "Ongoing Impact Director", price: "£495", detail: "A regular working relationship to review evidence, work through decisions with your team and follow up on agreed actions." },
-  { title: "Embedded / bespoke Impact Director", price: "£1,500", detail: "Closer involvement in your organisation, shaped around your priorities, stakeholders and capacity." },
-];
 const responsibilities = [
   { title: "Find evidence worth collecting", detail: "Agree what you want to change, check what you can already show, and choose practical ways to measure what matters." },
   { title: "Bring people into the conversation", detail: "Listen to staff and stakeholders, then help leaders and trustees weigh what the evidence means and what to do about it." },
@@ -94,7 +90,7 @@ export default function MyImpactDirectorPage() {
             <p>Indicative monthly fees in GBP. We’ll agree what support you need and confirm the scope, fee and any applicable VAT in your quote.</p>
           </div>
           <dl className={s.options} aria-label="Indicative monthly support options">
-            {support.map(item => <div key={item.title}><dt>{item.title}</dt><dd>From {item.price}/month</dd><dd>{item.detail}</dd></div>)}
+            {impactDirectorTiers.map(item => <div key={item.title}><dt>{item.title}</dt><dd>From {item.price}/month</dd><dd>{item.detail}</dd></div>)}
           </dl>
         </div>
       </section>

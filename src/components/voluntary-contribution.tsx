@@ -113,7 +113,11 @@ export function VoluntaryContributionControls({
   </div>;
 }
 
-export function HomepageContribution({ mission = false }: { mission?: boolean }) {
+export function HomepageContribution({ mission = false, variant, className }: {
+  mission?: boolean;
+  variant?: "pricing";
+  className?: string;
+}) {
   const [sessionId] = useState(() => {
     if (typeof window === "undefined") return "";
     const key = "sorp2026-home-contribution-session";
@@ -127,6 +131,14 @@ export function HomepageContribution({ mission = false }: { mission?: boolean })
   });
   const [paid, setPaid] = useState(false);
   const contribution = useVoluntaryContribution({ sessionId, onPaid: () => setPaid(true) });
+  if (variant === "pricing") return <section className={className} id="home-support" aria-labelledby="contribution-title">
+    <div>
+      <h2 id="contribution-title">Found it useful?</h2>
+      <p>A one-off contribution helps us keep the tools accessible. The tools remain free either way.</p>
+      <p><small>Optional payment through Stripe. Not a Gift Aid donation.</small></p>
+    </div>
+    <VoluntaryContributionControls contribution={contribution} paid={paid} variant="homepage" showSubmit />
+  </section>;
   return <section className="gateway-contribution" id="home-support" aria-labelledby="contribution-title">
     <div className="gateway-width gateway-contribution-inner">
       <div className="gateway-contribution-copy">
