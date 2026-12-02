@@ -1,10 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 import { existsSync } from "node:fs";
+const impactServerTests = ['**/impact-methodology-pipeline.test.ts', '**/impact-review-extraction.test.ts', '**/mid-methodology.test.ts', '**/mid-passages.test.ts'];
 export default defineConfig({
   testDir: "./tests",
   testIgnore: process.env.TEST_STATIC === 'true'
-    ? ['**/site.spec.ts', '**/product-unit/**', '**/*.integration.test.ts', '**/sorp-auth-*.test.ts']
-    : ['**/static.spec.ts', '**/product-unit/**', '**/*.integration.test.ts', '**/sorp-auth-*.test.ts'],
+    ? [...impactServerTests, '**/site.spec.ts', '**/product-unit/**', '**/*.integration.test.ts', '**/sorp-auth-*.test.ts']
+    : [...impactServerTests, '**/static.spec.ts', '**/product-unit/**', '**/*.integration.test.ts', '**/sorp-auth-*.test.ts'],
   fullyParallel: true,
   workers: 2,
   reporter: process.env.CI

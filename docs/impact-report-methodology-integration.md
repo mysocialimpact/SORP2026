@@ -1,5 +1,11 @@
 # SORP / My Impact Director review integration
 
+New charity reviews enter My Impact Director at `/review?from=sorp2026`. The entry flag selects navigation only. My Impact Director handles the account, private uploads, discovery, assessment, publication, optional research and checkout. Its deployed source is `mysocialimpact/my-social-impact`, under `apps/my-impact-director`. The SORP site sends no account credentials or report identifiers across origins.
+
+## Earlier reviews stored in SORP
+
+The original SORP workspace at `/charity-impact-reports/review/` retains saved documents, existing jobs, authorised access and historical results. The implementation details below describe that earlier pipeline.
+
 Methodological source: `mysocialimpact/my-social-impact`, `apps/my-impact-director`, deployed commit `a6478448d89e522d4fb5c80f6fa5aa4e695f62a1`.
 
 `src/lib/impact-review/mid` reuses its rubrics, scoring, structured schemas, passage reference resolver and Gateway transport. The authenticated public MID APIs depend on MID browser identities; they are not a server-to-server SORP service. SORP therefore runs these reusable modules with its own account permissions, document storage and durable queue. MID itself is unchanged. Future methodology changes should be synchronized from that source.
