@@ -65,6 +65,7 @@ export function handleGuestContribution(request: Request, stage: Stage) {
   }
   return guestContribution(request, stage, {
     key,
+    report,
     origin: "https://sorp2026.org",
     async rate(operation, visitorKey, globalKey) {
       const databaseUrl = process.env.CONSOLE_DATABASE_URL;
@@ -92,19 +93,31 @@ export function handleGuestContribution(request: Request, stage: Stage) {
     },
     async upstream(operation, payload) {
       const url = new URL(operation === "checkout" ? "/api/sorp-payments/checkout" : "/api/sorp-payments/status", upstreamOrigin);
-      const result = await fetch(url, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-sorp-destination": "sorp2026.org" },
-        body: JSON.stringify(payload),
-        redirect: "error",
-        cache: "no-store",
-        signal: AbortSignal.timeout(15_000),
-      });
+      let result: Response;
+      try {
+        result = await fetch(url, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-sorp-destination": "sorp2026.org" },
+          body: JSON.stringify(payload),
+          // Keep redirects blocked; manual makes their status observable.
+          redirect: "manual",
+          cache: "no-store",
+          signal: AbortSignal.timeout(15_000),
+        });
+      } catch (cause) {
+        report(operation, cause instanceof Error && cause.name === "TimeoutError" ? "upstream_timeout" : "upstream_transport");
+        throw cause;
+      }
       if (!result.ok) {
         report(operation, "upstream_status_" + result.status);
         throw new Error("Existing payment service was unavailable");
       }
-      return result.json();
+      try {
+        return await result.json();
+      } catch (cause) {
+        report(operation, "upstream_non_json_response");
+        throw cause;
+      }
     },
   });
 }

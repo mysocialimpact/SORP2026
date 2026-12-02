@@ -89,3 +89,27 @@ test("rate limit and database outage never reach payment provider", async () => 
   assert.equal((await guestContribution(request(valid), "checkout", { ...config, rate: async () => { throw new Error("offline"); } })).status, 503);
   assert.equal(calls.length, 0);
 });
+
+test("checkout classifies upstream incompatibilities without logging payload or weakening the guards", async () => {
+  const { config } = fixture();
+  const reasons = [];
+  for (const [payload, reason] of [
+    [null, "upstream_payload_not_object"],
+    [{ id: session, clientSecret }, "upstream_presentation_missing"],
+    [{ presentation: "hosted", id: session, clientSecret }, "upstream_presentation_not_embedded"],
+    [{ presentation: "embedded", clientSecret }, "upstream_session_id_missing"],
+    [{ presentation: "embedded", id: "cs_test_sample00010000", clientSecret }, "upstream_test_session_on_live"],
+    [{ presentation: "embedded", id: "opaque-provider-id", clientSecret }, "upstream_session_id_invalid"],
+    [{ presentation: "embedded", id: session }, "upstream_client_secret_missing"],
+    [{ presentation: "embedded", id: session, clientSecret: "unrelated-private-token" }, "upstream_client_secret_session_mismatch"],
+    [{ presentation: "embedded", id: session, clientSecret: session + "_secret_test!" }, "upstream_client_secret_format_invalid"],
+  ]) {
+    const result = await guestContribution(request(valid), "checkout", {
+      ...config, upstream: async () => payload, report: (...args) => reasons.push(args),
+    });
+    assert.equal(result.status, 502);
+    assert.deepEqual(reasons.at(-1), ["checkout", reason]);
+    assert.equal(result.headers.get("set-cookie"), null);
+    assert.equal(JSON.stringify(await result.json()).includes("upstream_"), false);
+  }
+});
