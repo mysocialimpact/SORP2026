@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const productPages = [
-  ["/my-impact-director/", "Your Impact Director.Without thefull-time salary."],
+  ["/my-impact-director/", "MY IMPACT DIRECTOR."],
   ["/social-impact-excellence/", "Social Impact Excellence"],
   ["/charity-impact-reports/", "Review your charity’s impact report."],
 ] as const;

@@ -16,14 +16,31 @@ async function accountState(page: Page, signedIn = false) {
   await page.route("**/api/onboarding/context/**", route => route.fulfill({ json: { context: null } }));
 }
 
-test("public service, prices, photographs and mobile layout are accessible", async ({ page }) => {
+test("MID proposition, review options, pricing and brand are accessible", async ({ page }) => {
   await accountState(page);
   await page.goto(landing);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your Impact Director.Without thefull-time salary.");
-  const plans = page.getByRole("list", { name: "Indicative monthly support options" });
-  await expect(plans.getByRole("listitem")).toHaveCount(5);
-  for (const price of ["£0", "£49", "£149", "£495", "£1,500+"]) await expect(plans.getByText(price, { exact: true })).toBeVisible();
-  await expect(page.getByText(/Indicative monthly pricing/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("MY IMPACT DIRECTOR.");
+  await expect(page.getByText("Human-led. AI-powered. Accessible to everyone.")).toBeVisible();
+  await expect(page.locator("[data-folder-surface=my-impact-director]")).toHaveCSS("background-color", "rgb(18, 18, 18)");
+  await expect(page.locator("main").getByRole("link", { name: "Try your first free review" })).toHaveAttribute("href", "/charity-impact-reports/");
+  await expect(page.locator(".folder-action-bar").getByRole("link", { name: "Try your first free review" })).toHaveAttribute("href", "/charity-impact-reports/");
+  const reviews = page.getByRole("list", { name: "Three digital reviews" });
+  await expect(reviews.getByRole("listitem")).toHaveCount(3);
+  for (const name of ["Social Impact Claims Code", "Social Impact Excellence", "The Impact Design Review"]) {
+    await expect(reviews.getByRole("heading", { name })).toBeVisible();
+  }
+  const oneOff = page.locator('dl[aria-label="One-off report and consultation prices"]');
+  for (const price of ["Free", "£19", "£29", "£149"]) {
+    await expect(oneOff.getByText(price, { exact: true })).toBeVisible();
+  }
+  const monthly = page.locator('dl[aria-label="Indicative monthly support options"]');
+  await expect(monthly.locator("dt")).toHaveCount(3);
+  for (const price of ["From £149/month", "From £495/month", "From £1,500/month"]) {
+    await expect(monthly.getByText(price, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "See current My Impact Director pricing" })).toHaveAttribute("href", "https://www.myimpactdirector.com/pricing");
+  await expect(page.getByText(/full-time salary|full-time cost|Essentials/)).toHaveCount(0);
+  await expect(page.locator('main img[alt="My Impact Director"]')).toHaveAttribute("src", "/assets/my-impact-director-horizontal.svg");
   await expect(page.locator("main img[src*='cow']")).toHaveCount(0);
   await expect(page.getByText(/Less “ask AI”/)).toHaveCount(0);
   for (const photo of await page.locator("main img").all()) {
@@ -36,10 +53,10 @@ test("public service, prices, photographs and mobile layout are accessible", asy
   expect(accessibility.violations).toEqual([]);
 });
 
-test("free assessment keeps its destination through central registration", async ({ page }) => {
+test("secondary AI readiness keeps its destination through central registration", async ({ page }) => {
   await accountState(page);
   await page.goto(landing);
-  const link = page.getByRole("link", { name: "Explore Our Free AI Assessment" });
+  const link = page.locator("main").getByRole("link", { name: "Check your AI readiness" });
   await expect(link).toHaveAttribute("href", `/get-started/?next=${encodeURIComponent(workspace)}`);
   await link.click();
   await expect(page).toHaveURL(/\/get-started\/\?next=/);
@@ -49,22 +66,20 @@ test("free assessment keeps its destination through central registration", async
 test("existing accounts go directly to the assessment and tools dashboard", async ({ page }) => {
   await accountState(page, true);
   await page.goto(landing);
-  await expect(page.getByRole("link", { name: "Explore Our Free AI Assessment" })).toHaveAttribute("href", workspace);
-  await expect(page.getByRole("link", { name: "Check Your AI Readiness — Free" })).toHaveAttribute("href", workspace);
+  await expect(page.locator("main").getByRole("link", { name: "Check your AI readiness" })).toHaveAttribute("href", workspace);
   await expect(page.getByRole("link", { name: "Explore the Free Tools" })).toHaveAttribute("href", "/dashboard/");
 });
 
 test("monthly support and human enquiries do not require registration", async ({ page }) => {
   await accountState(page);
   await page.goto(landing);
-  await page.getByRole("link", { name: "See Our Monthly Support" }).click();
+  await page.getByRole("link", { name: "Explore pricing" }).click();
   await expect(page).toHaveURL(/#director-pricing$/);
   await expect(page.locator("#director-pricing")).toBeInViewport();
   for (const link of await page.getByRole("link", { name: /Talk to Marcus|Let’s Talk About Your Organisation/ }).all()) {
     expect(await link.getAttribute("href")).toMatch(/^mailto:marcus@mysocialimpact.org/);
   }
   await expect(page.getByRole("link", { name: "Explore the Free Tools" })).toHaveAttribute("href", "/get-started/?next=%2Fdashboard%2F");
-  await expect(page.getByRole("link", { name: "More about the specialist service" })).toHaveAttribute("href", "https://www.myimpactdirector.com/");
 });
 
 test("existing inline booking opens, preserves edits and confirms only after success", async ({ page }) => {
@@ -111,7 +126,7 @@ test("keyboard, reduced motion and fixed actions remain usable", async ({ page }
   await accountState(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(landing);
-  const support = page.getByRole("link", { name: "See Our Monthly Support" });
+  const support = page.getByRole("link", { name: "Explore pricing" });
   await support.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#director-pricing$/);
@@ -134,7 +149,7 @@ test("tablet tabs stay within the viewport and remain reachable", async ({ page 
   await page.setViewportSize({ width: 768, height: 1000 });
   await accountState(page);
   await page.goto(landing);
-  await expect(page.getByRole("link", { name: "Explore Our Free AI Assessment" })).toHaveAttribute("href", `/get-started/?next=${encodeURIComponent(workspace)}`);
+  await expect(page.locator("main").getByRole("link", { name: "Check your AI readiness" })).toHaveAttribute("href", `/get-started/?next=${encodeURIComponent(workspace)}`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   const tabs = page.getByRole("navigation", { name: "SORP2026 products" });
   await expect(tabs.getByRole("link", { name: /My Impact Director/ })).toBeVisible();
