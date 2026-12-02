@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { FolderHero } from "@/components/folder-hero";
-import { ToolLink } from "@/components/tool-link";
+import { LandingAssessment } from "@/features/director/landing-assessment";
 import { DirectorToolsLink } from "@/features/director/tools-link";
 import { DirectorBooking } from "@/features/director/booking";
 import { site } from "@/lib/site";
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
   ...(site.live ? { alternates: { canonical: "/my-impact-director/" } } : {}),
 };
 
-const assessment = "/my-impact-director/workspace/#assessment";
 const reports = "/charity-impact-reports/";
 const contact = "mailto:marcus@mysocialimpact.org?subject=My%20Impact%20Director%20%E2%80%94%20ongoing%20support";
 const support = [
@@ -47,12 +46,26 @@ export default function MyImpactDirectorPage() {
             <p>Work with an impact professional who gets to know your organisation. Use AI to make sense of the evidence, then bring people together to decide what to do and follow it through.</p>
             <div className={s.actions}>
               <a className={s.primary} href="#director-conversation">Book a 10-minute chat <Arrow /></a>
+              <a className={s.textLink} href="#ai-readiness">Check your AI readiness <span aria-hidden="true">↓</span></a>
               <a className={s.textLink} href="#director-pricing">Explore pricing <span aria-hidden="true">↓</span></a>
             </div>
             <p className={s.credit}>A social enterprise initiative developed by <a href="https://www.mysocialimpact.org/">My Social Impact</a>.</p>
           </div>
         </div>
       </FolderHero>
+
+      <section className={s.readiness} id="ai-readiness" aria-labelledby="ai-readiness-title">
+        <div className={s.wrap}>
+          <div className={s.split}>
+            <div><p className={s.eyebrow}>02 / Free AI Readiness assessment</p><h2 id="ai-readiness-title">How AI-ready is <em>your organisation?</em></h2></div>
+            <div>
+              <p>Answer 21 questions about the way your team uses technology, data and AI. In about eight minutes, you’ll have a personalised snapshot of what’s working, where to focus and what you could try next.</p>
+              <p>Use it on your own or bring it to a conversation with your Impact Director. It’s a starting point for practical decisions, not a SORP compliance test or a requirement for working with us.</p>
+            </div>
+          </div>
+          <div className={s.readinessAction}><LandingAssessment buttonClassName={s.primary} /></div>
+        </div>
+      </section>
 
       <section id="director-support" className={s.statement} aria-labelledby="director-service-title">
         <div className={`${s.wrap} ${s.split}`}>
@@ -63,7 +76,7 @@ export default function MyImpactDirectorPage() {
 
       <section className={s.wrap} aria-labelledby="director-year-title">
         <div className={s.split}>
-          <div><p className={s.eyebrow}>02 / How we work with you</p><h2 id="director-year-title">Practical support <em>throughout the year.</em></h2></div>
+          <div><p className={s.eyebrow}>03 / How we work with you</p><h2 id="director-year-title">Practical support <em>throughout the year.</em></h2></div>
           <div className={s.brandCard}>
             <Image src="/assets/my-impact-director-horizontal.svg" width={580} height={190} alt="My Impact Director" />
             <p>The more we know about your organisation, the more useful we can be. We can start with the next decision you need to make, not a blank template.</p>
@@ -77,7 +90,7 @@ export default function MyImpactDirectorPage() {
       <section id="director-pricing" className={s.pricing} aria-labelledby="director-pricing-title">
         <div className={s.wrap}>
           <div className={s.split}>
-            <div><p className={s.eyebrow}>03 / Monthly support</p><h2 id="director-pricing-title">Choose how closely <em>we work together.</em></h2></div>
+            <div><p className={s.eyebrow}>04 / Monthly support</p><h2 id="director-pricing-title">Choose how closely <em>we work together.</em></h2></div>
             <p>Indicative monthly fees in GBP. We’ll agree what support you need and confirm the scope, fee and any applicable VAT in your quote.</p>
           </div>
           <dl className={s.options} aria-label="Indicative monthly support options">
@@ -88,18 +101,13 @@ export default function MyImpactDirectorPage() {
 
       <div className={`${s.wrap} ${s.conversation}`}><DirectorBooking ongoingSupport /></div>
 
-      <section id="assessment" className={s.readiness} aria-labelledby="ai-readiness-title">
+      <section className={s.readiness} aria-labelledby="charity-reports-title">
         <div className={`${s.wrap} ${s.split}`}>
           <div>
             <p className={s.eyebrow}>Self-service tools</p>
-            <h2>Charity Impact Reports</h2>
+            <h2 id="charity-reports-title">Charity Impact Reports</h2>
             <p>Looking to review a report yourself? Use the separate Charity Impact Reports tool.</p>
             <Link className={s.textLink} href={reports}>Open Charity Impact Reports <Arrow /></Link>
-          </div>
-          <div>
-            <h2 id="ai-readiness-title">How AI-ready is your organisation?</h2>
-            <p>Explore technology, data and AI through 21 questions and get a personalised snapshot. This is a separate tool, not a requirement for working with us or a test of SORP compliance.</p>
-            <ToolLink className={s.textLink} href={assessment}>Check your AI readiness <Arrow /></ToolLink>
           </div>
         </div>
       </section>
@@ -110,7 +118,7 @@ export default function MyImpactDirectorPage() {
           <figcaption>Marcus Warry ACA · Co-founder, My Social Impact</figcaption>
         </figure>
         <div id="director-ambition">
-          <p className={s.eyebrow}>04 / Our purpose. Our people.</p>
+          <p className={s.eyebrow}>05 / Our purpose. Our people.</p>
           <h2 id="director-marcus-title">Imagine a world where social impact was taken as seriously as <em>financial performance.</em></h2>
           <p>That’s the ambition behind My Social Impact. Marcus Warry ACA and Dr Chris Arnold develop My Impact Director together.</p>
           <div className={s.actions}>

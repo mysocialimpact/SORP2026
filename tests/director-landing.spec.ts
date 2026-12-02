@@ -9,7 +9,7 @@ async function settledScroll(page: Page) {
   }));
 }
 const landing = "/my-impact-director/";
-const workspace = "/my-impact-director/workspace/#assessment";
+const inline = "/my-impact-director/#ai-readiness";
 const account = { id: "director-qa-alice", name: "Alice QA", email: "alice@example.invalid", organisation: "Test organisation" };
 async function accountState(page: Page, signedIn = false) {
   await page.route("**/api/readiness-account/**", route => route.fulfill({ json: { signedIn, account: signedIn ? account : null, progress: {} } }));
@@ -49,21 +49,61 @@ test("MID ongoing support, pricing and brand are accessible", async ({ page }) =
   expect(accessibility.violations).toEqual([]);
 });
 
-test("secondary AI readiness keeps its destination through central registration", async ({ page }) => {
+test("signed-out visitors see access requirements and safe return links before any assessment data loads", async ({ page }) => {
   await accountState(page);
+  const requests: string[] = [];
+  page.on("request", request => { if (request.url().includes("/api/impact-director/")) requests.push(request.url()); });
   await page.goto(landing);
-  const link = page.locator("main").getByRole("link", { name: "Check your AI readiness" });
-  await expect(link).toHaveAttribute("href", `/get-started/?next=${encodeURIComponent(workspace)}`);
-  await link.click();
-  await expect(page).toHaveURL(/\/get-started\/\?next=/);
-  expect(new URL(page.url()).searchParams.get("next")).toBe(workspace);
+  await page.getByRole("link", { name: "Check your AI readiness" }).click();
+  await expect(page.getByText("Free to use. Sign in or create a free account to start.")).toBeVisible();
+  const region = page.locator("#ai-readiness");
+  const link = region.getByRole("link", { name: "Sign in to start" });
+  await expect(link).toHaveAttribute("href", `/login/?return=${encodeURIComponent(inline)}`);
+  await expect(region.getByRole("link", { name: "Create a free account" })).toHaveAttribute("href", `/get-started/?next=${encodeURIComponent(inline)}`);
+  await expect(page.locator("#assessment")).toHaveCount(0);
+  expect(requests).toEqual([]);
 });
 
-test("existing accounts go directly to the assessment and tools dashboard", async ({ page }) => {
+test("existing accounts open their saved assessment inline and keep dashboard access", async ({ page }) => {
   await accountState(page, true);
+  let progress = { revision: 3, data: { version: 1, ratings: [4, ...Array(20).fill(0)], step: 1, organisation: "Fixture Charity", completed: false, reflections: ["", "", "", ""] } };
+  await page.route("**/api/impact-director/**", route => {
+    if (route.request().method() === "POST") {
+      const input = route.request().postDataJSON();
+      expect(input.accountId).toBe(account.id);
+      expect(input.revision).toBe(progress.revision);
+      progress = { data: input.data, revision: progress.revision + 1 };
+      return route.fulfill({ json: { revision: progress.revision } });
+    }
+    return route.fulfill({ json: { account, progress } });
+  });
   await page.goto(landing);
-  await expect(page.locator("main").getByRole("link", { name: "Check your AI readiness" })).toHaveAttribute("href", workspace);
+  await expect(page.locator("#assessment")).toHaveCount(0);
+  await page.getByRole("link", { name: "Check your AI readiness" }).click();
+  await expect(page).toHaveURL(/\/my-impact-director\/#ai-readiness$/);
+  await expect(page.getByText(/Saved snapshot opened from your account/)).toBeVisible();
+  await expect(page.getByText(/Colleagues can get practical help/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Explore the Free Tools" })).toHaveAttribute("href", "/dashboard/");
+  const rating = page.getByRole("radio", { name: "4 stars: Mostly true" });
+  await rating.focus();
+  await page.keyboard.press("Space");
+  await page.getByRole("button", { name: /^Next/ }).click();
+  await expect(page.getByText(/Saved to your account/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /We make time to learn/ })).toBeVisible();
+  expect(progress.data.ratings[1]).toBe(4);
+
+});
+
+test("the inline assessment discards data if the signed-in owner changes between checks", async ({ page }) => {
+  await accountState(page, true);
+  await page.route("**/api/impact-director/**", route => route.fulfill({ json: {
+    account: { ...account, id: "director-qa-different", name: "Other member" }, progress: null,
+  } }));
+  await page.goto(inline);
+  await expect(page.getByText(/Your signed-in account changed/)).toBeVisible();
+  await expect(page.getByText("Hello, Other.", { exact: false })).toHaveCount(0);
+  await expect(page.getByText(/Our team feels comfortable using/)).toHaveCount(0);
 });
 
 test("monthly support and human enquiries do not require registration", async ({ page }) => {
@@ -147,7 +187,7 @@ test("tablet tabs stay within the viewport and remain reachable", async ({ page 
   await page.setViewportSize({ width: 768, height: 1000 });
   await accountState(page);
   await page.goto(landing);
-  await expect(page.locator("main").getByRole("link", { name: "Check your AI readiness" })).toHaveAttribute("href", `/get-started/?next=${encodeURIComponent(workspace)}`);
+  await expect(page.locator("main").getByRole("link", { name: "Check your AI readiness" })).toHaveAttribute("href", "#ai-readiness");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   const tabs = page.getByRole("navigation", { name: "SORP2026 products" });
   await expect(tabs.getByRole("link", { name: /My Impact Director/ })).toBeVisible();

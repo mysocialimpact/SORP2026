@@ -47,7 +47,7 @@ export function ProductActionBar() {
     void fetch("/api/readiness-account/", { cache: "no-store", signal: controller.signal })
       .then(async response => response.ok ? setAccount(await response.json()) : setAccount({ signedIn: false }))
       .catch(() => { if (!controller.signal.aborted) setAccount({ signedIn: false }); });
-    if (path.startsWith("/my-impact-director/")) {
+    if (path.startsWith("/my-impact-director/") && !directorLanding) {
       void fetch("/api/impact-director/", { cache: "no-store", signal: controller.signal })
         .then(async response => {
           if (!response.ok) return;
@@ -57,7 +57,7 @@ export function ProductActionBar() {
         }).catch(() => undefined);
     }
     return () => controller.abort();
-  }, [focusedMode, path]);
+  }, [directorLanding, focusedMode, path]);
 
   const action = useMemo(() => {
     if (path === "/" || path.startsWith("/are-you-sorp-ready/") || path === "/dashboard/") return readinessAction(account?.signedIn ? account.progress : undefined);
