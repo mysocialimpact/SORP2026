@@ -5,6 +5,7 @@ import { GetStartedGateway } from "@/features/onboarding/get-started-gateway";
 import { ToolReturnFragment } from "@/components/tool-return-fragment";
 import { previewMailEnabled } from "@/lib/sorp-auth/preview-mail";
 import "@/features/onboarding/onboarding.css";
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Let’s Get Started",
   description:

@@ -23,6 +23,9 @@ jobs:
       - run: npm run test:impact-review
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:e2e -- tests/get-started-gateway.spec.ts
+        env:
+          SORP_GET_STARTED_SIGN_IN_FIRST_ENABLED: 'true'
       - run: |
           npm run start > /tmp/sorp-server.log 2>&1 &
           for attempt in $(seq 1 30); do
