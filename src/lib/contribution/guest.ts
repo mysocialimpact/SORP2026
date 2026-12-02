@@ -15,6 +15,7 @@ type Config = {
   rate: (stage: Stage, visitorKey: string, globalKey: string) => Promise<boolean>;
   upstream: (stage: Stage, body: Record<string, unknown>) => Promise<unknown>;
   now?: () => number;
+  report?: (stage: Stage, category: string) => void;
 };
 const isRecord = (item: unknown): item is Record<string, unknown> => typeof item === "object" && item !== null && !Array.isArray(item);
 const response = (body: unknown, status = 200, headers?: HeadersInit) => {
@@ -113,15 +114,22 @@ export async function guestContribution(request: Request, stage: Stage, config: 
 
   try {
     const result = await config.upstream(stage, upstreamBody);
-    if (!isRecord(result)) throw new Error("Unexpected upstream response");
+    const reject = (reason: string): never => {
+      config.report?.(stage, reason);
+      throw new Error("Unexpected payment service response");
+    };
+    if (!isRecord(result)) return reject("upstream_payload_not_object");
     if (stage === "checkout") {
       const { id, clientSecret, presentation } = result;
-      if (presentation !== "embedded" || typeof id !== "string" || !validSession.test(id) || typeof clientSecret !== "string"
-        || !clientSecret.startsWith(id + "_secret_") || !/^[A-Za-z0-9_]{20,300}$/.test(clientSecret))
-        throw new Error("Unexpected checkout");
+      if (presentation !== "embedded") return reject(presentation === undefined ? "upstream_presentation_missing" : "upstream_presentation_not_embedded");
+      if (typeof id !== "string") return reject("upstream_session_id_missing");
+      if (!validSession.test(id)) return reject(id.startsWith("cs_test_") ? "upstream_test_session_on_live" : "upstream_session_id_invalid");
+      if (typeof clientSecret !== "string") return reject("upstream_client_secret_missing");
+      if (!clientSecret.startsWith(id + "_secret_")) return reject("upstream_client_secret_session_mismatch");
+      if (!/^[A-Za-z0-9_]{20,300}$/.test(clientSecret)) return reject("upstream_client_secret_format_invalid");
       return response({ presentation, id, clientSecret }, 200, { "set-cookie": lease(id, config.key, now) });
     }
-    if (result.paymentType !== "voluntary_support") throw new Error("Unexpected payment type");
+    if (result.paymentType !== "voluntary_support") return reject("upstream_status_not_voluntary");
     const status = result.status === "paid" ? "paid" : result.status === "expired" ? "expired" : "pending";
     return response({ paymentType: "voluntary_support", status });
   } catch {
