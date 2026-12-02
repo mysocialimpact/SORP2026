@@ -8,6 +8,7 @@
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "test:impact-review": "node --conditions=react-server --import tsx --test tests/impact-methodology-pipeline.test.ts tests/impact-review-extraction.test.ts tests/mid-methodology.test.ts tests/mid-passages.test.ts",
     "test:e2e": "playwright test",
     "test:product-unit": "node --experimental-strip-types --test tests/product-unit/*.test.mjs",
     "console:verify-live": "NODE_OPTIONS=--conditions=react-server tsx scripts/console-verify-live.ts",

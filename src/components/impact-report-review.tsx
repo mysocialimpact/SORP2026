@@ -18,17 +18,12 @@ async function call(body?:unknown) {
 export function ImpactReportReview() {
   const [data,setData]=useState<State|null>(null),[signedOut,setSignedOut]=useState(false),[error,setError]=useState(""),[busy,setBusy]=useState(""),[notice,setNotice]=useState("");
   const [selected,setSelected]=useState(""),[framework,setFramework]=useState<Framework>("claims"),[enquiry,setEnquiry]=useState("");
-  const searched=useRef(false), enquiryKey=useRef("");
+  const enquiryKey=useRef("");
   const refresh=useCallback(async()=>{try{const value=await call();setData(value);setSelected(id=>id||value.documents[0]?.id||"");}catch(e){if((e as {status?:number}).status===401)setSignedOut(true);else setError((e as Error).message);}},[]);
   useEffect(()=>{const requested=new URL(window.location.href).searchParams.get("document");if(requested&&/^[a-f\d-]{36}$/i.test(requested))queueMicrotask(()=>setSelected(requested));queueMicrotask(()=>void refresh());},[refresh]);
   useEffect(()=>{
     if(!data?.reviews.some(r=>["queued","running"].includes(r.status))) return;
     const timer=setInterval(()=>void refresh(),4000);return()=>clearInterval(timer);
-  },[data,refresh]);
-  useEffect(()=>{
-    if(!data||data.documents.length||searched.current) return;
-    searched.current=true;
-    void call({action:"discover"}).then(r=>{setNotice(r.message);void refresh();}).catch(e=>setError(e.message));
   },[data,refresh]);
   async function action(body:unknown,label:string) {
     setBusy(label);setError("");
@@ -45,17 +40,15 @@ export function ImpactReportReview() {
       setNotice("Your enquiry is saved for My Social Impact. We’ll use your account contact details to respond.");enquiryKey.current="";
     }catch(e){setError((e as Error).message);}finally{setBusy("");}
   }
-  if(signedOut)return <section className="impact-review"><h2>Get a free assessment of your charity’s impact report.</h2><p>Create your SORP2026 account and begin with Are You SORP Ready? Then explore both impact report reviews with the same account and charity.</p><AccountGateway returnTo="/charity-impact-reports/review/"/></section>;
+  if(signedOut)return <section className="impact-review"><h2>Open your earlier SORP reviews.</h2><p>Sign in to the SORP 2026 account you used for these reports.</p><AccountGateway returnTo="/charity-impact-reports/review/"/></section>;
   return <div className="impact-review">
     {!data&&!error&&<p role="status">Opening your charity and saved reports…</p>}
     {error&&<p className="impact-alert" role="alert">{error} <Link href="/contact/">Ask My Social Impact for help →</Link></p>}{notice&&<p className="impact-notice" role="status">{notice}</p>}
     {data&&<>
       <header><p className="gateway-kicker">Your organisation</p><h2>{data.context.organisation}</h2>{data.context.candidate&&<p>Charity {data.context.candidate.registrationNumber} · <a href={data.context.candidate.officialUrl} target="_blank" rel="noreferrer">Official record ↗</a></p>}</header>
-      <section aria-labelledby="impact-document-title"><h3 id="impact-document-title">Choose your report.</h3>
-        {!data.documents.length&&!notice&&<p>We’re checking your charity’s published report links. You can also upload a PDF below.</p>}
+      <section aria-labelledby="impact-document-title"><h3 id="impact-document-title">Your earlier reports</h3>
+        {!data.documents.length&&!notice&&<p>You have no earlier automated reviews saved here.</p>}
         <div className="impact-documents">{data.documents.map(d=><button type="button" key={d.id} aria-pressed={selected===d.id} onClick={()=>setSelected(d.id)}><strong>{d.title}</strong><small>{d.reporting_period||"Reporting period not established"}</small><small>{d.confirmed_at?"Confirmed document":"Check this document"}</small></button>)}</div>
-        <label className="impact-upload" onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();if(busy)return;const file=event.dataTransfer.files[0];if(file){const form=new FormData();form.set("file",file);void action(form,"Uploading PDF…");}}}>Drop your PDF here, or choose a file <small>Searchable PDF · up to 4 MB · kept within your account or authorised charity workspace</small><input type="file" accept=".pdf,application/pdf" disabled={!!busy} onChange={event=>{const file=event.target.files?.[0];if(file){const form=new FormData();form.set("file",file);void action(form,"Uploading PDF…");}}}/></label>
-        {!data.documents.length&&<button type="button" disabled={!!busy} onClick={()=>void action({action:"discover"},"Checking published sources…")}>Check published sources again →</button>}
       </section>
       {doc&&<section className="impact-document"><p className="gateway-kicker">Document to review</p><h3>{doc.title}</h3><p>{doc.organisation} · {doc.reporting_period||"Period not established"}</p>
         <a href={doc.source_url||"/api/impact-report-review/?download="+doc.id} target="_blank" rel="noreferrer">Inspect the original document ↗</a>

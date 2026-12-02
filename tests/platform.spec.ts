@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 const productPages = [
   ["/my-impact-director/", "Your Impact Director.Without thefull-time salary."],
   ["/social-impact-excellence/", "Social Impact Excellence"],
-  ["/charity-impact-reports/", "Go beyond SORP.Tell the full story of your impact."],
+  ["/charity-impact-reports/", "Review your charity’s impact report."],
 ] as const;
 
 test("public Social Impact Excellence is transparent, concise and starts with SORP readiness", async ({ page }) => {
