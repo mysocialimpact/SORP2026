@@ -10,29 +10,22 @@ import s from "./director-landing.module.css";
 
 export const metadata: Metadata = {
   title: "My Impact Director | Human-led, AI-powered impact support",
-  description: "Imagine every organisation having its own Impact Director. Get your first impact report reviewed for free, then explore deeper analysis or professional support.",
+  description: "Imagine every organisation having its own Impact Director. Ongoing human-led support to turn impact evidence into better decisions, clearer reporting and action.",
   ...(site.live ? { alternates: { canonical: "/my-impact-director/" } } : {}),
 };
 
 const assessment = "/my-impact-director/workspace/#assessment";
 const reports = "/charity-impact-reports/";
-const pricing = "https://www.myimpactdirector.com/pricing";
 const contact = "mailto:marcus@mysocialimpact.org?subject=My%20Impact%20Director%20%E2%80%94%20ongoing%20support";
-const reviews = [
-  { title: "Social Impact Claims Code", question: "Can your impact claims stand up to scrutiny?" },
-  { title: "Social Impact Excellence", question: "What does your report demonstrate about how you manage impact?" },
-  { title: "The Impact Design Review", question: "Does your impact report make an impact?" },
-];
-const reportPrices = [
-  { title: "Everyday AI", price: "Free", detail: "One introductory report per free account, reviewed from all three perspectives." },
-  { title: "Advanced AI", price: "£19", detail: "A deeper look at the evidence for one framework." },
-  { title: "Ultimate AI", price: "£29", detail: "More rigorous analysis of conflicting evidence and gaps for one framework." },
-  { title: "Human Intelligence", price: "£149", detail: "Standard one-off consultation price, including Ultimate AI for one framework and written next steps." },
-];
 const support = [
-  { title: "Light-touch Impact Director", price: "£149", detail: "Periodic guidance and a professional point of contact." },
-  { title: "Ongoing Impact Director", price: "£495", detail: "A closer working relationship on reporting, evidence and decisions." },
-  { title: "Embedded / Bespoke Impact Director", price: "£1,500", detail: "Tailored involvement in your organisation’s impact work." },
+  { title: "Light-touch Impact Director", price: "£149", detail: "Periodic guidance and a professional point of contact. Useful when you manage impact in-house and want someone to test your thinking." },
+  { title: "Ongoing Impact Director", price: "£495", detail: "A regular working relationship to review evidence, work through decisions with your team and follow up on agreed actions." },
+  { title: "Embedded / bespoke Impact Director", price: "£1,500", detail: "Closer involvement in your organisation, shaped around your priorities, stakeholders and capacity." },
+];
+const responsibilities = [
+  { title: "Find evidence worth collecting", detail: "Agree what you want to change, check what you can already show, and choose practical ways to measure what matters." },
+  { title: "Bring people into the conversation", detail: "Listen to staff and stakeholders, then help leaders and trustees weigh what the evidence means and what to do about it." },
+  { title: "Follow through and report honestly", detail: "Check in on what was agreed, adjust as you learn, and help you explain what changed and where evidence is still thin." },
 ];
 
 function Arrow() {
@@ -51,9 +44,9 @@ export default function MyImpactDirectorPage() {
           </div>
           <div className={s.proposition}>
             <h2>Imagine every organisation having its own <em>Impact Director.</em></h2>
-            <p>Upload your existing impact report for three free digital reviews. See which claims your evidence supports and what to improve next.</p>
+            <p>Work with an impact professional who gets to know your organisation. Use AI to make sense of the evidence, then bring people together to decide what to do and follow it through.</p>
             <div className={s.actions}>
-              <Link className={s.primary} href={reports}>Try your first free review <Arrow /></Link>
+              <a className={s.primary} href="#director-conversation">Book a 10-minute chat <Arrow /></a>
               <a className={s.textLink} href="#director-pricing">Explore pricing <span aria-hidden="true">↓</span></a>
             </div>
             <p className={s.credit}>A social enterprise initiative developed by <a href="https://www.mysocialimpact.org/">My Social Impact</a>.</p>
@@ -61,75 +54,51 @@ export default function MyImpactDirectorPage() {
         </div>
       </FolderHero>
 
-      <section className={s.wrap} id="director-first-job" aria-labelledby="director-first-job-title">
-        <div className={s.split}>
-          <div>
-            <p className={s.eyebrow}>02 / Your Impact Director’s first job</p>
-            <h2 id="director-first-job-title">Let’s review your impact report. <em>For free.</em></h2>
-          </div>
-          <div className={s.brandCard}>
-            <Image src="/assets/my-impact-director-horizontal.svg" width={580} height={190} alt="My Impact Director" />
-            <p>Upload once. Get three separate digital reviews, each with practical recommendations to help you improve.</p>
-            <Link className={s.textLink} href={reports}>Open Charity Impact Reports <Arrow /></Link>
-          </div>
-        </div>
-        <ol className={s.reviews} aria-label="Three digital reviews">
-          {reviews.map((review, index) => (
-            <li key={review.title}>
-              <span className={s.eyebrow}>0{index + 1} / Review</span>
-              <h3>{review.title}</h3>
-              <p>{review.question}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       <section id="director-support" className={s.statement} aria-labelledby="director-service-title">
         <div className={`${s.wrap} ${s.split}`}>
           <h2 id="director-service-title">Good intelligence informs. <em>Human intelligence transforms.</em></h2>
-          <p>AI can examine evidence, identify patterns, challenge claims and suggest improvements. People bring relationships, experience, perspective and judgement, and help turn those insights into meaningful change.</p>
+          <p>AI can examine evidence, identify patterns, challenge claims and suggest improvements. A human director brings experience, perspective and judgement. They can ask the awkward questions, hear what people are saying and help you make decisions that fit your organisation.</p>
         </div>
+      </section>
+
+      <section className={s.wrap} aria-labelledby="director-year-title">
+        <div className={s.split}>
+          <div><p className={s.eyebrow}>02 / How we work with you</p><h2 id="director-year-title">Practical support <em>throughout the year.</em></h2></div>
+          <div className={s.brandCard}>
+            <Image src="/assets/my-impact-director-horizontal.svg" width={580} height={190} alt="My Impact Director" />
+            <p>The more we know about your organisation, the more useful we can be. We can start with the next decision you need to make, not a blank template.</p>
+          </div>
+        </div>
+        <ul className={s.steps} aria-label="Ways your Impact Director can help">
+          {responsibilities.map(item => <li key={item.title}><h3>{item.title}</h3><p>{item.detail}</p></li>)}
+        </ul>
       </section>
 
       <section id="director-pricing" className={s.pricing} aria-labelledby="director-pricing-title">
         <div className={s.wrap}>
           <div className={s.split}>
-            <div><p className={s.eyebrow}>03 / Pricing</p><h2 id="director-pricing-title">Start free. <em>Go deeper.</em></h2></div>
-            <div>
-              <p>Start with the evidence in your report. Choose deeper AI analysis or bring a professional into the conversation.</p>
-              <a className={s.textLink} href={pricing}>See current My Impact Director pricing <Arrow /></a>
-            </div>
+            <div><p className={s.eyebrow}>03 / Monthly support</p><h2 id="director-pricing-title">Choose how closely <em>we work together.</em></h2></div>
+            <p>Indicative monthly fees in GBP. We’ll agree what support you need and confirm the scope, fee and any applicable VAT in your quote.</p>
           </div>
-          <div className={s.priceGroups}>
-            <div>
-              <h3>Report reviews and consultations</h3>
-              <p>One-off prices. Check current booking, availability and any founding offers on the live pricing page.</p>
-              <dl aria-label="One-off report and consultation prices">
-                {reportPrices.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.price}</dd><dd>{item.detail}</dd></div>)}
-              </dl>
-              <p className={s.note}>Planned founding rates for Advanced AI and Ultimate AI aren’t available yet.</p>
-            </div>
-            <div>
-              <h3>Ongoing human-led support</h3>
-              <p>Indicative monthly fees in GBP. We confirm scope and any applicable VAT in your quote.</p>
-              <dl aria-label="Indicative monthly support options">
-                {support.map(item => <div key={item.title}><dt>{item.title}</dt><dd>From {item.price}/month</dd><dd>{item.detail}</dd></div>)}
-              </dl>
-              <a className={s.textLink} href="https://www.myimpactdirector.com/pricing#human-support">Explore ongoing support <Arrow /></a>
-            </div>
-          </div>
-          <div className={s.projects}>
-            <div><h3>Professional report projects</h3><p>Improve or digitise an existing report from £500. Create your next impact report from £1,000. Larger projects are quoted separately.</p></div>
-            <a className={s.textLink} href="https://www.myimpactdirector.com/pricing#report-services">Explore report services <Arrow /></a>
-          </div>
+          <dl className={s.options} aria-label="Indicative monthly support options">
+            {support.map(item => <div key={item.title}><dt>{item.title}</dt><dd>From {item.price}/month</dd><dd>{item.detail}</dd></div>)}
+          </dl>
         </div>
       </section>
 
+      <div className={`${s.wrap} ${s.conversation}`}><DirectorBooking ongoingSupport /></div>
+
       <section id="assessment" className={s.readiness} aria-labelledby="ai-readiness-title">
         <div className={`${s.wrap} ${s.split}`}>
-          <div><p className={s.eyebrow}>A separate free tool</p><h2 id="ai-readiness-title">How AI-ready is your organisation?</h2></div>
           <div>
-            <p>Explore technology, data and AI through 21 questions and get a personalised snapshot. This is a separate tool, not a requirement for your impact report review or a test of SORP compliance.</p>
+            <p className={s.eyebrow}>Self-service tools</p>
+            <h2>Charity Impact Reports</h2>
+            <p>Looking to review a report yourself? Use the separate Charity Impact Reports tool.</p>
+            <Link className={s.textLink} href={reports}>Open Charity Impact Reports <Arrow /></Link>
+          </div>
+          <div>
+            <h2 id="ai-readiness-title">How AI-ready is your organisation?</h2>
+            <p>Explore technology, data and AI through 21 questions and get a personalised snapshot. This is a separate tool, not a requirement for working with us or a test of SORP compliance.</p>
             <ToolLink className={s.textLink} href={assessment}>Check your AI readiness <Arrow /></ToolLink>
           </div>
         </div>
@@ -149,7 +118,6 @@ export default function MyImpactDirectorPage() {
             <DirectorToolsLink className={s.textLink} />
           </div>
         </div>
-        <DirectorBooking panelOnly />
       </section>
     </main>
   );

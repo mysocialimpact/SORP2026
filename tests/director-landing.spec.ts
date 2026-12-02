@@ -16,29 +16,25 @@ async function accountState(page: Page, signedIn = false) {
   await page.route("**/api/onboarding/context/**", route => route.fulfill({ json: { context: null } }));
 }
 
-test("MID proposition, review options, pricing and brand are accessible", async ({ page }) => {
+test("MID ongoing support, pricing and brand are accessible", async ({ page }) => {
   await accountState(page);
   await page.goto(landing);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("MY IMPACT DIRECTOR.");
   await expect(page.getByText("Human-led. AI-powered. Accessible to everyone.")).toBeVisible();
   await expect(page.locator("[data-folder-surface=my-impact-director]")).toHaveCSS("background-color", "rgb(18, 18, 18)");
-  await expect(page.locator("main").getByRole("link", { name: "Try your first free review" })).toHaveAttribute("href", "/charity-impact-reports/");
-  await expect(page.locator(".folder-action-bar").getByRole("link", { name: "Try your first free review" })).toHaveAttribute("href", "/charity-impact-reports/");
-  const reviews = page.getByRole("list", { name: "Three digital reviews" });
-  await expect(reviews.getByRole("listitem")).toHaveCount(3);
-  for (const name of ["Social Impact Claims Code", "Social Impact Excellence", "The Impact Design Review"]) {
-    await expect(reviews.getByRole("heading", { name })).toBeVisible();
-  }
-  const oneOff = page.locator('dl[aria-label="One-off report and consultation prices"]');
-  for (const price of ["Free", "£19", "£29", "£149"]) {
-    await expect(oneOff.getByText(price, { exact: true })).toBeVisible();
-  }
+  await expect(page.getByRole("heading", { name: "Imagine every organisation having its own Impact Director." })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Book a 10-minute chat" })).toHaveAttribute("href", "#director-conversation");
+  await expect(page.locator(".folder-action-bar").getByRole("button", { name: "Book a 10-minute chat" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Open Charity Impact Reports" })).toHaveAttribute("href", "/charity-impact-reports/");
+  const examples = page.getByRole("list", { name: "Ways your Impact Director can help" });
+  await expect(examples.getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("list", { name: "Three digital reviews" })).toHaveCount(0);
+  await expect(page.locator('dl[aria-label="One-off report and consultation prices"]')).toHaveCount(0);
   const monthly = page.locator('dl[aria-label="Indicative monthly support options"]');
   await expect(monthly.locator("dt")).toHaveCount(3);
   for (const price of ["From £149/month", "From £495/month", "From £1,500/month"]) {
     await expect(monthly.getByText(price, { exact: true })).toBeVisible();
   }
-  await expect(page.getByRole("link", { name: "See current My Impact Director pricing" })).toHaveAttribute("href", "https://www.myimpactdirector.com/pricing");
   await expect(page.getByText(/full-time salary|full-time cost|Essentials/)).toHaveCount(0);
   await expect(page.locator('main img[alt="My Impact Director"]')).toHaveAttribute("src", "/assets/my-impact-director-horizontal.svg");
   await expect(page.locator("main img[src*='cow']")).toHaveCount(0);
@@ -99,8 +95,10 @@ test("existing inline booking opens, preserves edits and confirms only after suc
   });
   await page.goto(landing);
   await expect(page.locator("#director-booking-panel")).toHaveCount(0);
-  const trigger = page.getByRole("button", { name: "Book a 10-minute chat", exact: false });
-  await trigger.click();
+  const trigger = page.locator(".folder-action-bar").getByRole("button", { name: "Book a 10-minute chat" });
+  await page.locator("main").getByRole("link", { name: "Book a 10-minute chat" }).click();
+  await expect(page).toHaveURL(/#director-conversation$/);
+  await page.locator("#director-conversation").getByRole("button", { name: "Book a 10-minute chat" }).click();
   const panel = page.locator("#director-booking-panel");
   await expect(panel).toBeVisible();
   await settledScroll(page);
@@ -130,7 +128,7 @@ test("keyboard, reduced motion and fixed actions remain usable", async ({ page }
   await support.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#director-pricing$/);
-  const button = page.getByRole("button", { name: "Book a 10-minute chat", exact: false });
+  const button = page.locator(".folder-action-bar").getByRole("button", { name: "Book a 10-minute chat" });
   const bounds = await button.boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(0);
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
