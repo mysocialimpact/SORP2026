@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./director.module.css";
 type Slot = { start: string; end: string };
-export function DirectorBooking({ panelOnly = false }: { panelOnly?: boolean }) {
+export function DirectorBooking({ panelOnly = false, ongoingSupport = false }: { panelOnly?: boolean; ongoingSupport?: boolean }) {
   const [open, setOpen] = useState(false);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [error, setError] = useState("");
@@ -131,8 +131,7 @@ export function DirectorBooking({ panelOnly = false }: { panelOnly?: boolean }) 
           <em>your organisation.</em>
         </h2>
         <p>
-          A free 10-minute introductory call. Bring your snapshot and agenda; we’ll explore whether a
-          fuller conversation would help.
+          {ongoingSupport ? "A free 10-minute introductory call to talk through what your organisation needs and see whether ongoing support makes sense." : "A free 10-minute introductory call. Bring your snapshot and agenda; we’ll explore whether a fuller conversation would help."}
         </p>
         <button type="button" className={styles.primary} aria-expanded={open} aria-controls="director-booking-panel" onClick={showBooking}>Book a 10-minute chat →</button>
       </div>}
