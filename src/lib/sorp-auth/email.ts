@@ -1,4 +1,5 @@
 type MessageKind = "verify" | "reset";
+import { freeAccountPilotEnabled, PILOT_VERIFIED, PILOT_VERIFY_API } from "./get-started-pilot-paths";
 import { previewMailEnabled, assertPreviewRecipient, deliverPreviewMail } from "./preview-mail";
 
 const FROM = "SORP 2026 <accounts@sorp2026.org>";
@@ -64,7 +65,18 @@ export async function sendSorpAuthEmail(kind: MessageKind, to: string, link: str
     const match = target.pathname.match(/^\/api\/sorp-auth\/reset-password\/([A-Za-z0-9_-]{20,128})$/);
     if (!match) throw new Error("The reset link has an unexpected format.");
     return `${base.origin}/reset-password/#sorp-auth=1&token=${encodeURIComponent(match[1])}`;
-  })() : target.toString();
+  })() : (() => {
+    const callback = target.searchParams.get("callbackURL");
+    if (freeAccountPilotEnabled() && target.pathname === "/api/sorp-auth/verify-email" && callback &&
+      new URL(callback, base.origin).toString() === new URL(PILOT_VERIFIED, base.origin).toString()) {
+      const scoped = new URL(PILOT_VERIFY_API, base.origin);
+      const token = target.searchParams.get("token");
+      if (!token) throw new Error("The verification link was incomplete.");
+      scoped.searchParams.set("token", token);
+      return scoped.toString();
+    }
+    return target.toString();
+  })();
   const subject = kind === "verify" ? "Verify your SORP 2026 email" : "Reset your SORP 2026 password";
   const instruction = kind === "verify" ? "Verify your email address" : "Reset your password";
   if (previewMailEnabled()) { await deliverPreviewMail(to, kind, destination); return; }
