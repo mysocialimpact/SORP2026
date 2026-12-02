@@ -1,7 +1,7 @@
 import "server-only";
 import { query, transaction } from "@/lib/console/db";
 import { guestContribution } from "./guest";
-import { contributionDatabaseFailure } from "./diagnostics";
+import { contributionDatabaseFailure, contributionDatabaseFingerprint } from "./diagnostics";
 
 type Stage = "checkout" | "status";
 const windowSeconds = 600;
@@ -12,9 +12,10 @@ function report(stage: Stage, reason: string) {
   // cookies, payment URLs, database details or raw errors.
   const label = `${stage}:${reason}`;
   const now = Date.now();
-  if (now - (lastReported.get(label) ?? 0) < 60_000) return;
+  if (now - (lastReported.get(label) ?? 0) < 60_000) return false;
   lastReported.set(label, now);
   console.warn("[sorp-voluntary-contribution]", label);
+  return true;
 }
 
 
@@ -66,14 +67,26 @@ export function handleGuestContribution(request: Request, stage: Stage) {
     key,
     origin: "https://sorp2026.org",
     async rate(operation, visitorKey, globalKey) {
-      if (!process.env.CONSOLE_DATABASE_URL) {
+      const databaseUrl = process.env.CONSOLE_DATABASE_URL;
+      if (!databaseUrl) {
         report(operation, "rate_database_configuration_missing");
         throw new Error("Rate database unavailable");
       }
       try {
         return await rate(operation, visitorKey, globalKey);
       } catch (cause) {
-        report(operation, contributionDatabaseFailure(cause));
+        const reason = contributionDatabaseFailure(cause);
+        if (report(operation, reason) && reason === "rate_table_missing") {
+          // Transaction has rolled back. Read the actual database from the
+          // same configured runtime pool, rather than trusting a URL path.
+          try {
+            const [location] = await query<{ name: string }>("SELECT current_database() AS name");
+            const token = contributionDatabaseFingerprint(databaseUrl, location?.name || "");
+            report(operation, token ? `rate_database_fingerprint_${token}` : "rate_database_fingerprint_unavailable");
+          } catch {
+            report(operation, "rate_database_fingerprint_unavailable");
+          }
+        }
         throw cause;
       }
     },
