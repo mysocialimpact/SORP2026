@@ -17,6 +17,7 @@ function defaultAction(path: string): Action {
   if (path.startsWith("/ask-sorp/")) return { label: "Ask SORP a question", href: "/ask-sorp/workspace/" };
   if (path.startsWith("/charity-impact-reports/")) return { label: "Get your free report assessment", href: impactDirectorLink("/review") };
   if (path.startsWith("/social-impact-excellence/")) return { label: "Open Maturity Assessment", href: "/social-impact-excellence/assessment/" };
+  if (path === "/my-impact-director/") return { label: "Try your first free review", href: "/charity-impact-reports/" };
   if (path.startsWith("/my-impact-director/")) return { label: "Check your AI readiness", href: "/my-impact-director/workspace/#assessment" };
   if (path.startsWith("/accountants-advisers/")) return { label: "Find an accountant", href: "/accountants-advisers/" };
   return { label: "Start your free SORP review", href: "/are-you-sorp-ready/review/?entry=intro" };
