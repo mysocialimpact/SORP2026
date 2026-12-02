@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
 import { site } from "@/lib/site";
+import { SorpImpactIntakeSection } from "@/components/sorp-impact-intake-section";
+import { charityBridgeConfigured } from "@/lib/impact-review/mid/review-bridge";
 import "./reports.css";
 
 export const metadata: Metadata = {
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function CharityImpactReportsPage() {
+  const sameOrigin = charityBridgeConfigured();
   return <main id="main" className="gateway reports-page">
     <FolderHero product="charity-impact-reports" id="reports-overview" className="reports-hero">
       <div className="gateway-width reports-hero-grid">
@@ -22,8 +25,8 @@ export default function CharityImpactReportsPage() {
           <h1>Review your charity’s <span>impact report.</span></h1>
           <p className="reports-hero-lead">Upload your existing impact report and get three separate digital reviews. See which claims your evidence supports, where readers need more detail and what to improve next. Your first automated review is free.</p>
           <div className="reports-hero-actions">
-            <a className="gateway-action" href={impactDirectorLink("/review")}>Start my free review <Arrow/></a>
-            <a className="reports-login-link" href={impactDirectorLink("/reviews")}>My saved reports</a>
+            <a className="gateway-action" href={sameOrigin ? "#reports-intake" : impactDirectorLink("/review")}>Start my free review <Arrow/></a>
+            <a className="reports-login-link" href={sameOrigin ? "/charity-impact-reports/workspace/" : impactDirectorLink("/reviews")}>My saved reports</a>
           </div>
           <p className="reports-hero-registration">Powered by My Impact Director. Sign in or create your free account in the review workspace.</p>
         </div>
@@ -83,10 +86,11 @@ export default function CharityImpactReportsPage() {
           </div>
         </article>
       </div>
-      <div className="reports-upload-panel">
+      <div id="reports-intake"><SorpImpactIntakeSection fallback={<div className="reports-upload-panel">
         <div className="reports-upload-copy"><h3>Choose your report.</h3><p>Upload a PDF up to 50 MB and 100 pages, or find a publicly available report. Confirm the document and your permission to process it before starting.</p></div>
         <div><p>Open your digital assessment to explore scores, source references and practical recommendations. Return to your saved reports at any time.</p><a className="gateway-action" href={impactDirectorLink("/review")}>Review my report for free <Arrow/></a></div>
       </div>
+      } /></div>
       <p className="reports-free-note">The review assesses evidence in your report. It does not independently verify impact or certify SORP compliance.</p>
       <p>Looking for a review you started in SORP 2026? <Link href="/charity-impact-reports/review/">Open your earlier SORP reviews</Link>.</p>
     </section>
