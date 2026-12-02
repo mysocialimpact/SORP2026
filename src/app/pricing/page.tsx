@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { allProducts } from "@/lib/products";
 import { impactDirectorTiers } from "@/lib/impact-director-pricing";
 import { PlatformPlans } from "@/components/platform-plans";
+import { Arrow } from "@/components/ui";
 import { HomepageContribution } from "@/components/voluntary-contribution";
 import s from "./pricing.module.css";
 
@@ -50,7 +51,7 @@ export default function Pricing() {
               <div className={s.toolBrand}><span aria-hidden="true">{product.number}</span><h3>{product.name}</h3></div>
               <p className={s.outcome}>{tool.outcome}</p>
               <p className={s.toolCopy}>{tool.copy}</p>
-              <Link className={s.toolAction} href={product.href + (tool.anchor || "")}>{tool.action} <span aria-hidden="true">↗</span></Link>
+              <Link className={s.toolAction} href={product.href + (tool.anchor || "")}>{tool.action} <Arrow diagonal /></Link>
               {product.slug === "sorp-ready" && <Link className={s.quietLink} href="/are-you-sorp-ready/review/booking/?session=10">Prefer to talk it through?</Link>}
             </li>;
           })}
@@ -78,7 +79,7 @@ export default function Pricing() {
           </ul>
           <div className={s.directorFoot}>
             <p>Indicative monthly fees in GBP for human support, separate from SORP software. We confirm scope, price and any applicable VAT in your quote.</p>
-            <Link className={s.directorLink} href="/my-impact-director/#director-pricing">Explore My Impact Director support <span aria-hidden="true">↗</span></Link>
+            <Link className={s.directorLink} href="/my-impact-director/#director-pricing">Explore My Impact Director support <Arrow diagonal /></Link>
           </div>
         </div>
         <p className={s.footnote}>Need something more specific? <Link href="/contact/">Ask about bespoke support</Link> or <Link href="/charity-impact-reports/review/human/">see the one-off written impact report review</Link>.</p>

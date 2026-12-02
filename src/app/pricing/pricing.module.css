@@ -9,6 +9,7 @@
 .lead {margin:clamp(16px,2.4vw,30px) 0 .8rem}
 .jumps {display:flex;flex-wrap:wrap;gap:0 22px}
 .jumps a,.toolAction,.quietLink,.directorLink {display:inline-flex;gap:6px;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.toolAction svg,.directorLink svg {width:14px;height:14px;flex:none}
 .section {padding:clamp(36px,5.5vw,78px) 0;border-bottom:1px solid #c6c8bc}
 .sectionIntro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:14px clamp(24px,4.5vw,60px);align-items:end}
 .sectionIntro p {margin-bottom:0}
@@ -46,8 +47,8 @@
 .give h2 {font:650 clamp(1.5rem,2.65vw,2.5rem)/1.08 var(--sans);letter-spacing:-.045em;margin:0}
 .give p {margin:.6rem 0 0;line-height:1.55}
 .give :global(.gateway-contribution-amounts) {margin:0 0 9px}
-.give :global(.gateway-contribution-amounts button),.give :global(.gateway-contribution-submit),.give :global(.gateway-contribution-close) {min-height:44px;border-radius:6px}
-.give :global(.gateway-contribution-submit) {background:#264637;color:#fff}
+.give :global(.gateway-contribution-amounts button),.give :global(.gateway-contribution-submit),.give :global(.gateway-contribution-close) {min-height:44px;border-radius:6px;border:1px solid #617668;color:#242329}
+.give :global(.gateway-contribution-submit),.give :global(.gateway-contribution-amounts button[aria-pressed="true"]) {background:#264637;color:#fff}
 .give :global(.gateway-contribution-submit:disabled) {background:#e3e8e0;color:#545851}
 .page :is(a,button,input):focus-visible {outline:3px solid #6246a6;outline-offset:3px}
 .director :is(a,button):focus-visible {outline-color:#ffad92}
