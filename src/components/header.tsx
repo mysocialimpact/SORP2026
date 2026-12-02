@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountControl } from "./account-control";
 import { Arrow } from "./ui";
+import headerStyle from "./public-header.module.css";
 import { InstallApp } from "./install-app";
 export function Header() {
   const pathname = usePathname();
@@ -40,7 +41,7 @@ export function Header() {
     </div>
   </header>;
   return (
-    <header className="header gateway-header">
+    <header className={`header gateway-header ${headerStyle.publicHeader}`}>
       <div className="gateway-width gateway-header-inner">
         <Link className="gateway-brand-lockup" href="/" aria-label="SORP 2026 home: Reporting for greater impact">
           <span className="gateway-wordmark">
@@ -50,6 +51,7 @@ export function Header() {
           <span className="gateway-tagline">REPORTING FOR GREATER IMPACT</span>
         </Link>
         <nav className="gateway-directory-nav" aria-label="Platform information">
+          <Link href="/pricing/" aria-current={pathname.replace(/\/$/, "") === "/pricing" ? "page" : undefined}>Pricing</Link>
           <Link href="/our-mission/">Our Mission <Arrow diagonal /></Link>
           <Link href="/accountants-advisers/">Find Accountants <Arrow diagonal /></Link>
           <Link href="/contact/">Contact Us <Arrow diagonal /></Link>

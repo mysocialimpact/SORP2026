@@ -1,0 +1,20 @@
+.plans {list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:12px;margin:1.6rem 0 2rem;padding:0;color:#242329;font-family:var(--sans)}
+.card {min-width:0;border:1px solid #b8b7aa;border-radius:8px;padding:clamp(16px,1.5vw,25px);background:#eee9f7}
+.card[data-plan=free] {background:#263b35;color:#fff;border-color:#263b35;box-shadow:inset 0 -4px #d8ff52}
+.card[data-plan=adviser] {background:#f9e5ae}
+.card[data-plan=enterprise] {background:#f5dde6}
+.top {display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between}
+.top h3 {margin:0;font:700 1.02rem/1.2 var(--sans);letter-spacing:-.02em}
+.top span {font:650 .69rem/1.4 var(--sans);border:1px solid currentColor;border-radius:100px;padding:2px 7px}
+.card p {margin:0 0 1rem;line-height:1.45;font-size:.96rem}
+.card .price {font:600 clamp(2rem,3.2vw,3.6rem)/1.12 var(--sans);letter-spacing:-.055em;margin:1.15rem 0 .65rem}
+.price small {font:550 .9rem var(--sans);letter-spacing:0;white-space:nowrap}
+.card ul {padding-left:1.12rem;font-size:.91rem;line-height:1.45;list-style:disc}
+.card li + li {margin-top:.45rem}
+.card details {border-top:1px solid currentColor;margin-top:1.15rem}
+.card summary {cursor:pointer;font-weight:650;padding:.75rem 0;min-height:44px}
+.card summary:focus-visible,.card a:focus-visible {outline:3px solid currentColor;outline-offset:2px}
+.card a {text-decoration:underline;text-underline-offset:3px}
+.srOnly {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1150px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.plans{grid-template-columns:minmax(0,1fr)}}

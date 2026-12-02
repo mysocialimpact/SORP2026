@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BetaToolAction, BetaAccountNote } from "@/components/beta-tool-entry";
 import { FolderHero } from "@/components/folder-hero";
+import { PlatformPlans } from "@/components/platform-plans";
 import { site } from "@/lib/site";
 import "./ask-sorp.css";
 
@@ -10,13 +11,6 @@ export const metadata: Metadata = {
   description: "Ask questions about the whole of SORP 2026 and get clear, practical answers with references to the official Charities SORP guidance.",
   ...(site.live ? { alternates: { canonical: "/ask-sorp/" } } : {}),
 };
-
-const plans = [
-  { name: "FREE PUBLIC BETA", price: "£0", status: "Available now", copy: "Three Ask SORP questions with a free account for one charity. No payment or credit card required." },
-  { name: "PLUS", price: "£29", suffix: "/month", status: "Planned", copy: "Ask SORP is included within the wider Plus platform subscription, with extended access beyond the three free questions." },
-  { name: "ADVISER", price: "£99", suffix: "/month", status: "Planned", copy: "Included within the wider Adviser platform subscription for accountants and advisers supporting charity clients." },
-  { name: "BESPOKE", price: "Let’s talk", status: "By arrangement", copy: "Tailored solutions and development for organisations, professional practices and larger teams." },
-] as const;
 
 export default function AskSorp() {
   return (
@@ -73,16 +67,8 @@ export default function AskSorp() {
           <h2 id="ask-access-title">Start free.<br /><span>Go further when useful.</span></h2>
           <p>The Free Public Beta is open now. Plus and Adviser are planned and are not currently available to purchase online.</p>
         </div>
-        <ol className="ask-plan-grid" aria-label="Ask SORP access options" tabIndex={0}>
-          {plans.map(plan => (
-            <li key={plan.name}>
-              <div><strong>{plan.name}</strong><small>{plan.status}</small></div>
-              <p className="ask-plan-price">{plan.price}{"suffix" in plan && <small>{plan.suffix}</small>}</p>
-              <p>{plan.copy}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="ask-pricing-link"><Link href="/#pricing">See full platform pricing →</Link></p>
+        <PlatformPlans />
+        <p className="ask-pricing-link"><Link href="/pricing/">See full platform pricing →</Link></p>
 
         <div className="ask-beta">
           <div>

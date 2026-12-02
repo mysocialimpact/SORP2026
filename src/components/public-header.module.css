@@ -1,0 +1,19 @@
+/* Keep the public information links visible independently of the product tabs.
+   Founder and invitation headers retain their own layouts. */
+.publicHeader :global(.gateway-directory-nav a[aria-current="page"]) {text-decoration:underline;text-underline-offset:4px}
+@media (min-width:901px) and (max-width:1350px){
+  :global(.platform-sticky-navigation) .publicHeader :global(.gateway-header-inner){display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 16px;padding-block:8px;height:auto;min-height:0}
+  .publicHeader :global(.gateway-brand-lockup){grid-area:1/1}
+  :global(.platform-sticky-navigation) .publicHeader :global(.gateway-directory-nav){grid-area:2/1/3/-1;margin:0;justify-content:flex-start;gap:22px}
+  .publicHeader :global(.gateway-directory-nav a){padding:4px 0;min-height:30px}
+  .publicHeader :global(.install-app-trigger){grid-area:1/2}
+  .publicHeader :global(.gateway-account-group){grid-area:1/3}
+}
+@media (min-width:601px) and (max-width:900px){
+  .publicHeader + :global(.product-folder) :global(.product-folder-tabs){overflow-x:auto}
+}
+@media(max-width:600px){
+  :global(.platform-sticky-navigation) .publicHeader :global(.gateway-directory-nav){grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;overflow:visible;margin:0}
+  :global(.platform-sticky-navigation) .publicHeader :global(.gateway-directory-nav a){gap:0;letter-spacing:0}
+  .publicHeader :global(.gateway-directory-nav svg){display:none}
+}
