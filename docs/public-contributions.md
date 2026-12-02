@@ -23,3 +23,7 @@ After deployment, open Home and Pricing in a signed-out browser. With no
 payment credentials entered, confirm a £5 contribution shows the inline
 Stripe form and not account registration. Do not click Stripe's final pay
 button. Check that the old authenticated billing routes are still protected.
+
+The default `sorp2026.vercel.app` hostname redirects the two contribution
+entry pages to `https://sorp2026.org`; existing canonical redirects for other
+custom domain aliases are unchanged. Only the canonical origin can POST.
