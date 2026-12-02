@@ -1,4 +1,5 @@
 import "server-only";
+import { fixtureMailbox } from "./free-mailbox";
 import { Pool } from "pg";
 import { attachDatabasePool } from "@vercel/functions";
 import { headers } from "next/headers";
@@ -24,7 +25,9 @@ export function assertPreviewRecipient(email: string) {
 }
 export async function deliverPreviewMail(to: string, kind: string, link: string) {
   assertPreviewRecipient(to);
-  const draft = (await headers()).get("cookie")?.match(/(?:^|;\s*)sorp_onboarding=([a-f0-9]{64})(?:;|$)/)?.[1];
+  const cookie = (await headers()).get("cookie");
+  const fixture = fixtureMailbox(cookie);
+  const draft = (fixture && fixture.email === to.toLowerCase() ? fixture.key : null) || cookie?.match(/(?:^|;\s*)sorp_onboarding=([a-f0-9]{64})(?:;|$)/)?.[1];
   if (!draft) throw new Error("Start a preview introduction before creating a test account.");
   await inbox().query("INSERT INTO sorp_auth.preview_mail(recipient,kind,link,draft_id) VALUES($1,$2,$3,$4)", [to.toLowerCase(), kind, link, draft]);
 }

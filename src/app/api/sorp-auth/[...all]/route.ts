@@ -1,6 +1,8 @@
 import { toNextJsHandler } from "better-auth/next-js";
-import { sorpAuth } from "@/lib/sorp-auth/auth";
+import { sorpAuth, socialPilotAuth } from "@/lib/sorp-auth/auth";
 import { independentAuthRoutesEnabled } from "@/lib/sorp-auth/switch";
+
+import { callbackFor, pilotProviders } from "@/lib/sorp-auth/free-provider-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +19,11 @@ function canonicalRequest(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const pilot = callbackFor(new URL(request.url).pathname);
+  if (pilot && pilotProviders(process.env)[pilot] && new URL(request.url).origin === process.env.SORP_AUTH_BASE_URL) {
+    try { return await socialPilotAuth().handler(canonicalRequest(request)); }
+    catch { return disabled(); }
+  }
   if (!independentAuthRoutesEnabled()) return disabled();
   try { return await toNextJsHandler(sorpAuth()).GET(canonicalRequest(request)); }
   catch { return Response.json({ error: "Authentication service unavailable." },
@@ -24,6 +31,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const pilot = callbackFor(new URL(request.url).pathname);
+  if (pilot && pilotProviders(process.env)[pilot] && new URL(request.url).origin === process.env.SORP_AUTH_BASE_URL) {
+    try { return await socialPilotAuth().handler(canonicalRequest(request)); }
+    catch { return disabled(); }
+  }
   if (!independentAuthRoutesEnabled()) return disabled();
   try { return await toNextJsHandler(sorpAuth()).POST(canonicalRequest(request)); }
   catch { return Response.json({ error: "Authentication service unavailable." },

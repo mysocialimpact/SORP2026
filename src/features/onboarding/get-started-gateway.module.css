@@ -1,0 +1,12 @@
+.gateway { width: min(100% - 2rem, 35rem); margin: 3rem auto 6rem; }
+.gateway h1 { font-size: clamp(2.2rem, 7vw, 3.5rem); line-height: 1; margin-block: .5rem 1rem; }
+.providers { list-style: none; padding: 0; display: grid; gap: .65rem; margin-block: 1.5rem; }
+.providers li { border: 1px solid #9daea7; border-radius: .75rem; padding: .75rem 1rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.providers small { color: #4d5e55; }
+.gateway form { display: grid; gap: .8rem; }
+.gateway form label { display: grid; gap: .3rem; }
+.gateway form input { padding: .6rem; border: 1px solid #9daea7; border-radius: .4rem; font: inherit; }
+.tools { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-block: 1.4rem; }
+.optional { border-top: 1px solid #9daea7; padding-block: 1rem; }
+.optional fieldset { margin-block: 1rem; }
+.optional label { display: block; }
