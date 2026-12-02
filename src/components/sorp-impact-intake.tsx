@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useCallback, useRef, useState, type DragEvent, type FormEvent } from "react";
-import { AccountPortal } from "./account-portal";
+import { useCallback, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { CharityReportSignIn } from "./charity-report-sign-in";
 import styles from "./sorp-impact-intake.module.css";
 
 type Candidate = { title: string; url: string; token: string; expires: number };
@@ -147,9 +147,7 @@ export function SorpImpactIntake({ signedIn }: { signedIn: boolean }) {
       </form>
     {login && !authenticated && <section aria-label="Sign in to SORP before sending your report">
       <p>Your report stays on this device until you sign in and submit it.</p>
-      <Suspense fallback={<p>Opening SORP sign-in…</p>}>
-        <AccountPortal returnTo="/charity-impact-reports/#submit-a-report" embedded onAuthenticated={markAuthenticated} />
-      </Suspense>
+      <CharityReportSignIn onAuthenticated={markAuthenticated} />
     </section>}
     {error && <p role="alert">{error}</p>}
   </section>;

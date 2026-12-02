@@ -5,7 +5,7 @@ import { safeDestination } from "@/lib/onboarding/state";
 import { currentAccountDestination, invitationTokenFromDestination, registrationHref, rememberAccountReturn } from "@/lib/account-navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
-export function AccountPortal({ returnTo, embedded = false, onAuthenticated }: { returnTo?: string; embedded?: boolean; onAuthenticated?: () => void } = {}) {
+export function AccountPortal({ returnTo, embedded = false }: { returnTo?: string; embedded?: boolean } = {}) {
   const params = useSearchParams();
   const router = useRouter();
   const destination = useMemo(() => safeDestination(returnTo ?? params.get("return") ?? params.get("next"), true), [params, returnTo]);
@@ -21,13 +21,10 @@ export function AccountPortal({ returnTo, embedded = false, onAuthenticated }: {
     void fetch("/api/readiness-account/", { cache: "no-store", signal: controller.signal })
       .then(async response => {
         const data = await response.json().catch(() => ({}));
-        if (response.ok && data.signedIn === true && !controller.signal.aborted) {
-          if (onAuthenticated) onAuthenticated();
-          else window.location.replace(data.platformAccess?.founder === true && !hasExplicitDestination ? "/founder/" : destination);
-        }
+        if (response.ok && data.signedIn === true && !controller.signal.aborted) window.location.replace(data.platformAccess?.founder === true && !hasExplicitDestination ? "/founder/" : destination);
       }).catch(() => undefined).finally(() => { if (!controller.signal.aborted) setChecking(false); });
     return () => controller.abort();
-  }, [destination, hasExplicitDestination, onAuthenticated]);
+  }, [destination, hasExplicitDestination]);
   useEffect(() => {
     if (!invitationToken) return;
     const controller = new AbortController();
@@ -57,8 +54,7 @@ export function AccountPortal({ returnTo, embedded = false, onAuthenticated }: {
       if (!response.ok) throw new Error(data.error || "We could not sign you in. Please try again.");
       const target = data.platformAccess?.founder === true && !hasExplicitDestination ? "/founder/" : embedded ? currentAccountDestination(destination) : destination;
       // Full navigation ensures secure session cookies reach server-side guards.
-      if (onAuthenticated) onAuthenticated();
-      else window.location.assign(target);
+      window.location.assign(target);
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Please try again."); setBusy(false); }
   }
   return <div className="account-portal">

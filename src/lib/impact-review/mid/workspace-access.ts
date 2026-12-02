@@ -8,6 +8,6 @@ import { charityBridgeConfigured } from "./review-bridge";
 export async function requireCharityWorkspace(path: string) {
   if (!charityBridgeConfigured()) notFound();
   const session = await independentIdentity(new Headers({ cookie: (await cookies()).toString() }));
-  if (!session) redirect(`/login/?next=${encodeURIComponent(path)}`);
+  if (!session) redirect(`/charity-impact-reports/sign-in/?next=${encodeURIComponent(path)}`);
   if (isIsolatedCustomerIdentity(session)) notFound();
 }
