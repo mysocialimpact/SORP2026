@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /** Maps PostgreSQL/network errors to a fixed vocabulary. Never log message,
  * hostname, connection string, SQL, or any data attached to an error object. */
 const failures: Record<string, string> = {
@@ -37,4 +39,20 @@ export function contributionDatabaseFailure(cause: unknown) {
     candidate = "cause" in candidate ? candidate.cause : null;
   }
   return "database_unknown";
+}
+
+/** Hash only canonical Neon host and the database we actually connected to.
+ * Discard credentials, role, URL parameters and configured path entirely. */
+export function contributionDatabaseFingerprint(configuredURL: string, currentDatabase: string) {
+  try {
+    const url = new URL(configuredURL);
+    if (!["postgres:", "postgresql:"].includes(url.protocol)) return null;
+    const host = url.hostname.toLowerCase().replace(/-pooler(?=\.)/, "");
+    if (!/^ep-[a-z0-9-]+\.(?:[a-z0-9-]+\.)+neon\.tech$/.test(host)) return null;
+    if (!/^[A-Za-z0-9_-]{1,63}$/.test(currentDatabase)) return null;
+    return createHash("sha256").update("sorp-contribution-database-v1\0")
+      .update(host).update("\0").update(currentDatabase).digest("hex").slice(0, 24);
+  } catch {
+    return null;
+  }
 }
