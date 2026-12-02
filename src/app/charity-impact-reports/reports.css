@@ -12,7 +12,7 @@
 .reports-hero-registration a{color:inherit;white-space:nowrap;text-underline-offset:4px}
 .reports-hero-preview{padding:28px;background:#fffdf7;box-shadow:10px 12px 0 #72551b24;transform:rotate(2deg);border:1px solid #24232924}
 .reports-hero-preview>strong{display:block;font-size:clamp(30px,3vw,43px);line-height:1.04;font-weight:500;letter-spacing:-.04em}
-.reports-preview-logos{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;gap:8px;margin:24px 0}
+.reports-preview-logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:8px;margin:24px 0}
 .reports-preview-logos img{width:100%;height:auto}
 .reports-preview-logos>span{text-align:center;font-size:26px;color:#83735e}
 .reports-hero-preview>p:not(.gateway-kicker){font-size:15px;line-height:1.55;color:#5b5448}
@@ -77,3 +77,6 @@
 @media(max-width:850px){.reports-hero-grid{grid-template-columns:1fr}.reports-hero-preview{display:none}.reports-services{grid-template-columns:1fr;gap:32px}.reports-services article{display:block}.reports-services h3{margin-top:12px}.reports-services a{justify-content:flex-start}.reports-upload-panel{grid-template-columns:1fr;gap:20px}.reports-upload-copy>p:last-child{max-width:none}}
 @media(max-width:650px){.reports-hero-grid{padding-block:38px 42px}.reports-hero-copy h1{font-size:clamp(40px,11.5vw,58px)}.reports-hero-lead{font-size:17px;margin-block:22px}.reports-hero-actions{align-items:stretch;flex-direction:column;gap:18px}.reports-hero-actions .gateway-action{width:100%}.reports-hero-registration{font-size:12px}.reports-perspectives{grid-template-columns:1fr;gap:20px}.reports-method-brand{gap:18px}.reports-method-brand img{width:106px}.reports-method-brand p{font-size:23px}.reports-method-brand span{font-size:11px}.reports-upload-panel{padding:24px 16px}.reports-dropzone{padding:25px 16px}.reports-dropzone .gateway-action{font-size:14px;width:100%}.reports-audiences{grid-template-columns:1fr;gap:20px;padding-block:40px}.reports-free{scroll-margin-top:150px}.reports-services h3{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.reports-hero-preview{transform:none}.reports-perspective,.reports-dropzone{transition:none}.reports-perspective:hover{transform:none}}
+.reports-design-review { margin-top: 24px; padding: clamp(24px, 3vw, 38px); background: #fffdf7; border-left: 4px solid #242329; }
+.reports-design-review h3 { margin: 0; font-size: clamp(24px, 2.6vw, 36px); }
+.reports-design-review p { max-width: 65ch; line-height: 1.6; }
