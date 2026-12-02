@@ -33,11 +33,11 @@ test("pricing is discoverable and distinguishes free tools, future software, hum
   await payment.getByLabel("Custom contribution amount in pounds").fill("8");
   await expect(payment.getByRole("button",{name:/Make a voluntary contribution/})).toBeEnabled();
   // Route interception verifies the request shape without any contact with Stripe.
-  await page.route("**/api/sorp-payments/checkout", route =>
+  await page.route("**/api/voluntary-contribution/checkout/", route =>
     route.fulfill({status:503,json:{error:"Test: payment not sent"}}));
-  const request = page.waitForRequest("**/api/sorp-payments/checkout");
+  const request = page.waitForRequest("**/api/voluntary-contribution/checkout/");
   await payment.getByRole("button",{name:/Make a voluntary contribution/}).click();
-  expect((await request).postDataJSON()).toMatchObject({paymentType:"voluntary_support",presentation:"embedded",amountMinor:800});
+  expect((await request).postDataJSON()).toMatchObject({attemptId:expect.any(String),amountMinor:800});
   await expect(payment.getByRole("alert")).toContainText("Test: payment not sent");
   expect(await main.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
 });
