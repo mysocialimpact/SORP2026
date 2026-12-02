@@ -16,7 +16,8 @@ function stripeClient() {
   return stripePromise;
 }
 
-export function SorpPublicSupportCheckout({ clientSecret, sessionId, onPaid }: { clientSecret: string; sessionId: string; onPaid: () => void }) {
+export function SorpPublicSupportCheckout({ clientSecret, sessionId, guest = false, onPaid }: { clientSecret: string; sessionId: string; guest?: boolean; onPaid: () => void }) {
+  const statusEndpoint = guest ? "/api/voluntary-contribution/status/" : "/api/sorp-payments/status";
   const mount = useRef<HTMLDivElement>(null);
   const onPaidRef = useRef(onPaid);
   const [error, setError] = useState("");
@@ -32,7 +33,7 @@ export function SorpPublicSupportCheckout({ clientSecret, sessionId, onPaid }: {
       try {
         // Stripe may finish the UI a moment before its session is marked paid.
         for (let attempt = 0; attempt < 4; attempt += 1) {
-          const response = await fetch("/api/sorp-payments/status", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId }) });
+          const response = await fetch(statusEndpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId }) });
           const result = await response.json();
           if (response.ok && result.status === "paid" && result.paymentType === "voluntary_support") {
             if (!cancelled) onPaidRef.current();
@@ -59,7 +60,7 @@ export function SorpPublicSupportCheckout({ clientSecret, sessionId, onPaid }: {
     }
     void attach();
     return () => { cancelled = true; checkout?.destroy(); };
-  }, [clientSecret, sessionId]);
+  }, [clientSecret, sessionId, statusEndpoint]);
 
-  return <div className="sp-inline-payment"><div ref={mount} aria-label="Secure inline Stripe payment"/>{checking && <p role="status">Checking your payment securely…</p>}{error && <p role="alert" className="sp-error">{error}</p>}{error && <button type="button" className="sp-secondary" disabled={checking} onClick={() => { setError(""); void (async () => { try { const response = await fetch("/api/sorp-payments/status", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId }) }); const result = await response.json(); if (response.ok && result.status === "paid" && result.paymentType === "voluntary_support") onPaidRef.current(); else setError("Payment has not been confirmed. Please do not start another payment until you have checked with your bank."); } catch { setError("We could not confirm the payment. Please try checking its status again."); } })(); }}>CHECK PAYMENT STATUS</button>}</div>;
+  return <div className="sp-inline-payment"><div ref={mount} aria-label="Secure inline Stripe payment"/>{checking && <p role="status">Checking your payment securely…</p>}{error && <p role="alert" className="sp-error">{error}</p>}{error && <button type="button" className="sp-secondary" disabled={checking} onClick={() => { setError(""); void (async () => { try { const response = await fetch(statusEndpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId }) }); const result = await response.json(); if (response.ok && result.status === "paid" && result.paymentType === "voluntary_support") onPaidRef.current(); else setError("Payment has not been confirmed. Please do not start another payment until you have checked with your bank."); } catch { setError("We could not confirm the payment. Please try checking its status again."); } })(); }}>CHECK PAYMENT STATUS</button>}</div>;
 }

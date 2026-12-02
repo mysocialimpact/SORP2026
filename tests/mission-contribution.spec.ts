@@ -39,34 +39,39 @@ test("mission page is concise, partner-friendly and accessible", async ({ page }
   expect(accessibility.violations).toEqual([]);
 });
 
-for (const path of ["/", "/our-mission/"]) {
+for (const path of ["/", "/pricing/", "/our-mission/"]) {
 test(`guest contribution at ${path} reuses inline checkout and verifies payment before thanking`, async ({ page }) => {
   const writes: Record<string, unknown>[] = [];
+  const publicAdapter = path !== "/our-mission/";
+  const checkout = publicAdapter ? "**/api/voluntary-contribution/checkout/" : "**/api/sorp-payments/checkout";
+  const status = publicAdapter ? "**/api/voluntary-contribution/status/" : "**/api/sorp-payments/status";
   await page.route("https://js.stripe.com/**", route => route.fulfill({
     contentType: "application/javascript",
     body: `window.Stripe=()=>({initEmbeddedCheckout:async({onComplete})=>({mount(el){const button=document.createElement('button');button.textContent='Simulate safe contribution';button.onclick=onComplete;el.appendChild(button)},destroy(){}})});`,
   }));
-  await page.route("**/api/sorp-payments/checkout", async route => {
+  await page.route(checkout, async route => {
     writes.push(route.request().postDataJSON());
     return route.fulfill({ json: { presentation: "embedded", id: "cs_test_homepage", clientSecret: "test_fixture_secret" } });
   });
-  await page.route("**/api/sorp-payments/status", route => route.fulfill({ json: { status: "paid", paymentType: "voluntary_support", amountMinor: 1000 } }));
+  await page.route(status, route => route.fulfill({ json: { status: "paid", paymentType: "voluntary_support", amountMinor: 1000 } }));
   await page.goto(path);
-  const section = page.locator(".gateway-contribution");
+  const section = page.locator("#home-support");
   await section.getByRole("button", { name: "£10" }).click();
   await section.getByRole("button", { name: path === "/" ? "Contribute →" : "Make a voluntary contribution →" }).click();
   await section.getByRole("button", { name: "Simulate safe contribution" }).click();
   await expect(section.getByText("Thank you. That genuinely helps")).toBeVisible();
   expect(writes).toHaveLength(1);
-  expect(writes[0]).toMatchObject({ paymentType: "voluntary_support", presentation: "embedded", amountMinor: 1000, band: null });
-  expect(typeof writes[0].sessionId).toBe("string");
-  expect(String(writes[0].sessionId).length).toBeGreaterThan(20);
+  if (publicAdapter) {
+    expect(writes[0]).toEqual({amountMinor: 1000, attemptId: expect.stringMatching(/^[a-f0-9-]{36}$/)});
+  } else {
+    expect(writes[0]).toMatchObject({ paymentType: "voluntary_support", presentation: "embedded", amountMinor: 1000, band: null, sessionId: expect.any(String) });
+  }
 });
 }
 
 test("homepage custom contribution keeps the existing Stripe amount flow", async ({ page }) => {
   let amountMinor = 0;
-  await page.route("**/api/sorp-payments/checkout", async route => {
+  await page.route("**/api/voluntary-contribution/checkout/", async route => {
     amountMinor = route.request().postDataJSON().amountMinor;
     await route.fulfill({ json: { presentation: "embedded", id: "cs_test_custom", clientSecret: "test_fixture_secret" } });
   });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SorpPublicSupportCheckout } from "@/app/sorp-public-support-checkout";
 import { supportPence, type SupportChoice } from "@/app/sorp-payment-amounts";
 
@@ -10,12 +10,14 @@ export function useVoluntaryContribution({
   sessionId,
   organisation,
   email,
+  guest = false,
   onStarted,
   onPaid,
 }: {
   sessionId: string;
   organisation?: string;
   email?: string;
+  guest?: boolean;
   onStarted?: (amountMinor: number) => void;
   onPaid?: () => void;
 }) {
@@ -24,18 +26,24 @@ export function useVoluntaryContribution({
   const [checkout, setCheckout] = useState<Checkout | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const attempt = useRef<{ amount: number; id: string } | null>(null);
+  const submitting = useRef(false);
   const amountMinor = supportPence(support, custom);
 
   async function contribute() {
-    if (!amountMinor || !sessionId || busy) return;
+    if (!amountMinor || (!guest && !sessionId) || submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError("");
     onStarted?.(amountMinor);
     try {
-      const response = await fetch("/api/sorp-payments/checkout", {
+      if (guest && attempt.current?.amount !== amountMinor) {
+        attempt.current = { amount: amountMinor, id: crypto.randomUUID() };
+      }
+      const response = await fetch(guest ? "/api/voluntary-contribution/checkout/" : "/api/sorp-payments/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(guest ? { amountMinor, attemptId: attempt.current?.id } : {
           paymentType: "voluntary_support",
           presentation: "embedded",
           band: null,
@@ -54,6 +62,7 @@ export function useVoluntaryContribution({
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Inline payment could not open. No payment was taken.");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
@@ -65,6 +74,7 @@ export function useVoluntaryContribution({
   }
 
   return {
+    guest,
     support,
     setSupport,
     custom,
@@ -99,7 +109,7 @@ export function VoluntaryContributionControls({
   }
   if (contribution.checkout) {
     return <div className={variant === "homepage" ? "gateway-contribution-checkout" : undefined}>
-      <SorpPublicSupportCheckout clientSecret={contribution.checkout.clientSecret} sessionId={contribution.checkout.sessionId} onPaid={contribution.paid} />
+      <SorpPublicSupportCheckout clientSecret={contribution.checkout.clientSecret} sessionId={contribution.checkout.sessionId} guest={contribution.guest} onPaid={contribution.paid} />
       <button type="button" className={variant === "assessment" ? "scr-clear" : "gateway-contribution-close"} onClick={contribution.close}>{variant === "assessment" ? "CLOSE PAYMENT AND STAY HERE" : "Close payment and stay here"}</button>
     </div>;
   }
@@ -130,7 +140,7 @@ export function HomepageContribution({ mission = false, variant, className }: {
     }
   });
   const [paid, setPaid] = useState(false);
-  const contribution = useVoluntaryContribution({ sessionId, onPaid: () => setPaid(true) });
+  const contribution = useVoluntaryContribution({ sessionId, guest: !mission || variant === "pricing", onPaid: () => setPaid(true) });
   if (variant === "pricing") return <section className={className} id="home-support" aria-labelledby="contribution-title">
     <div>
       <h2 id="contribution-title">Found it useful?</h2>
