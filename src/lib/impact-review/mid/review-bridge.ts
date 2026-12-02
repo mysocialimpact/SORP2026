@@ -29,7 +29,7 @@ function sharedReviewOrigin() {
 }
 export function charityBridgeConfigured() {
   return process.env.SORP_MID_REVIEW_ENABLED === "true" &&
-    process.env.SORP_AUTH_CUTOVER_ENABLED === "true" &&
+    process.env.SORP_CHARITY_REVIEW_AUTH_ENABLED === "true" &&
     sharedReviewOrigin() !== null &&
     (process.env.SORP_MID_REVIEW_SERVICE_SECRET?.length ?? 0) >= 48;
 }
