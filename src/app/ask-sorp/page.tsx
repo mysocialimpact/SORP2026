@@ -12,8 +12,6 @@ export const metadata: Metadata = {
   ...(site.live ? { alternates: { canonical: "/ask-sorp/" } } : {}),
 };
 
-
-
 export default function AskSorp() {
   return (
     <main id="main" className="ask-page product-page product-ask">

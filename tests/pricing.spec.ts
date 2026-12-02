@@ -25,3 +25,14 @@ test("pricing is discoverable and distinguishes free tools, future software, hum
   await expect(payment.getByRole("button",{name:/Make a voluntary contribution/})).toBeEnabled();
   expect(await main.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
 });
+
+test("public navigation fits the pricing page without horizontal page scroll", async ({page}) => {
+  for (const width of [320, 375, 768, 1024, 1280, 1440]) {
+    await page.setViewportSize({width,height:850});
+    await page.goto("/pricing/");
+    const nav = page.getByRole("navigation",{name:"Platform information"});
+    await expect(nav.getByRole("link",{name:"Pricing"})).toBeInViewport();
+    expect(await nav.getByRole("link",{name:"Contact Us"}).evaluate(el=>el.getBoundingClientRect().right<=innerWidth)).toBe(true);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
+});

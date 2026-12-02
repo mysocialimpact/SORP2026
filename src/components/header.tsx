@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountControl } from "./account-control";
 import { Arrow } from "./ui";
+import headerStyle from "./public-header.module.css";
 import { InstallApp } from "./install-app";
 export function Header() {
   const pathname = usePathname();
@@ -40,7 +41,7 @@ export function Header() {
     </div>
   </header>;
   return (
-    <header className="header gateway-header">
+    <header className={`header gateway-header ${headerStyle.publicHeader}`}>
       <div className="gateway-width gateway-header-inner">
         <Link className="gateway-brand-lockup" href="/" aria-label="SORP 2026 home: Reporting for greater impact">
           <span className="gateway-wordmark">

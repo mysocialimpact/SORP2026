@@ -2,8 +2,6 @@ import Link from "next/link";
 import { BetaToolAction } from "./beta-tool-entry";
 import { PlatformPlans } from "./platform-plans";
 
-
-
 export function HomepagePricing() {
   return (
     <section className="homepage-pricing" id="pricing" aria-labelledby="pricing-title">
