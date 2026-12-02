@@ -102,7 +102,10 @@ test("checkout classifies upstream incompatibilities without logging payload or 
     [{ presentation: "embedded", id: "opaque-provider-id", clientSecret }, "upstream_session_id_invalid"],
     [{ presentation: "embedded", id: session }, "upstream_client_secret_missing"],
     [{ presentation: "embedded", id: session, clientSecret: "unrelated-private-token" }, "upstream_client_secret_session_mismatch"],
-    [{ presentation: "embedded", id: session, clientSecret: session + "_secret_test!" }, "upstream_client_secret_format_invalid"],
+    [{ presentation: "embedded", id: session, clientSecret: session + "_secret_" }, "upstream_client_secret_format_invalid"],
+    [{ presentation: "embedded", id: session, clientSecret: session + "_secret_test\n" }, "upstream_client_secret_format_invalid"],
+    [{ presentation: "embedded", id: session, clientSecret: session + "_secret_test value" }, "upstream_client_secret_format_invalid"],
+    [{ presentation: "embedded", id: session, clientSecret: session + "_secret_" + "x".repeat(2049) }, "upstream_client_secret_format_invalid"],
   ]) {
     const result = await guestContribution(request(valid), "checkout", {
       ...config, upstream: async () => payload, report: (...args) => reasons.push(args),
@@ -112,4 +115,17 @@ test("checkout classifies upstream incompatibilities without logging payload or 
     assert.equal(result.headers.get("set-cookie"), null);
     assert.equal(JSON.stringify(await result.json()).includes("upstream_"), false);
   }
+});
+
+test("checkout returns Stripe's bounded opaque secret unchanged with its live-session lease", async () => {
+  const { config } = fixture();
+  // Synthetic punctuation and size, not the production secret.
+  const opaque = session + "_secret_head-A.b_~+" + "x".repeat(350);
+  const response = await guestContribution(request(valid), "checkout", {
+    ...config, upstream: async () => ({ id: session, clientSecret: opaque, presentation: "embedded" }),
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { id: session, clientSecret: opaque, presentation: "embedded" });
+  assert.match(response.headers.get("set-cookie"), /HttpOnly; Secure; SameSite=Strict/);
+  assert.match(response.headers.get("cache-control"), /no-store/);
 });

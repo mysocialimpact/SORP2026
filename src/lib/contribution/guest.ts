@@ -5,6 +5,7 @@ export const contributionPath = "/api/voluntary-contribution";
 const leaseSeconds = 24 * 60 * 60;
 const validAttempt = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const validSession = /^cs_live_[A-Za-z0-9_]{10,126}$/;
+const maxClientSecretLength = 2_048;
 const signing = (key: string, value: string) => createHmac("sha256", key).update("sorp-guest-contribution-v1\0").update(value).digest("base64url");
 const leaseCookieName = (sid: string, key: string) => "sorp_give_" + signing(key, "name:" + sid).slice(0, 16);
 
@@ -125,8 +126,15 @@ export async function guestContribution(request: Request, stage: Stage, config: 
       if (typeof id !== "string") return reject("upstream_session_id_missing");
       if (!validSession.test(id)) return reject(id.startsWith("cs_test_") ? "upstream_test_session_on_live" : "upstream_session_id_invalid");
       if (typeof clientSecret !== "string") return reject("upstream_client_secret_missing");
-      if (!clientSecret.startsWith(id + "_secret_")) return reject("upstream_client_secret_session_mismatch");
-      if (!/^[A-Za-z0-9_]{20,300}$/.test(clientSecret)) return reject("upstream_client_secret_format_invalid");
+      const prefix = id + "_secret_";
+      if (!clientSecret.startsWith(prefix)) return reject("upstream_client_secret_session_mismatch");
+      // Stripe gives its embedded SDK an opaque string, not an alphanumeric ID.
+      // Preserve the existing live-session binding; bound its size and reject
+      // whitespace/control characters without rewriting the provider's token.
+      const suffix = clientSecret.slice(prefix.length);
+      if (!suffix || clientSecret.length > maxClientSecretLength ||
+        [...suffix].some(character => character.charCodeAt(0) < 33 || character.charCodeAt(0) > 126))
+        return reject("upstream_client_secret_format_invalid");
       return response({ presentation, id, clientSecret }, 200, { "set-cookie": lease(id, config.key, now) });
     }
     if (result.paymentType !== "voluntary_support") return reject("upstream_status_not_voluntary");
