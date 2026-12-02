@@ -19,24 +19,26 @@
 .reports-hero-preview>a{display:inline-flex;align-items:center;gap:16px;color:inherit;font-size:14px;font-weight:650;margin-top:10px;text-underline-offset:4px}
 .reports-free{padding-block:clamp(55px,7vw,90px);scroll-margin-top:180px}
 .reports-section-head{max-width:780px;margin-bottom:32px}
-.reports-section-head h2{font-size:clamp(40px,5vw,66px);line-height:.98;letter-spacing:-.055em;font-weight:500;margin:18px 0 22px}
+.reports-section-head h2{font-size:clamp(40px,5vw,66px);line-height:1.12;letter-spacing:-.055em;font-weight:500;margin:18px 0 22px}
 .reports-section-head h2 span{color:#8a6a22}
+.reports-free .reports-section-head h2 span{display:block;margin-top:.08em}
 .reports-section-head>p:last-child{font-size:clamp(17px,1.5vw,21px);line-height:1.55;max-width:720px}
-.reports-perspectives{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.reports-perspectives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .reports-perspective{padding:clamp(24px,3vw,38px);border:1px solid #24232928;display:flex;flex-direction:column;transition:transform .25s ease}
 .reports-perspective:hover{transform:translateY(-3px)}
 .reports-perspective-claims{background:#f6e3eb;border-top:4px solid #f50068}
 .reports-perspective-excellence{background:#f6ecda;border-top:4px solid #ed6e08}
-.reports-method-brand{display:flex;align-items:center;gap:24px;margin-bottom:24px}
-.reports-method-brand img{width:clamp(100px,10vw,145px);height:auto;flex-shrink:0}
-.reports-method-brand p{margin:0;font-size:clamp(19px,2vw,27px);line-height:1.16;letter-spacing:-.025em}
-.reports-method-brand strong{font-weight:600}
-.reports-method-brand span{display:block;font-size:11px;line-height:1.5;letter-spacing:.02em;color:#645b55;margin-top:12px}
-.reports-perspective h3{font-size:clamp(25px,2.6vw,37px);line-height:1.12;letter-spacing:-.035em;font-weight:500;margin:0 0 18px}
-.reports-perspective>p{line-height:1.6;margin:0 0 20px}
-.reports-perspective ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 24px}
-.reports-perspective li{font-size:12px;padding:6px 9px;border:1px solid #24232930;border-radius:2px;background:#ffffff50}
-.reports-perspective .reports-method-output{border-top:1px solid #24232925;padding-top:18px;font-size:14px;margin:auto 0 0}
+.reports-perspective-design{background:#fff0e8;border-top:4px solid #d93e31}
+.reports-method-brand{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;min-height:76px;margin-bottom:20px}
+.reports-method-brand img{display:block;width:94px;height:72px;object-fit:contain;flex-shrink:0}
+.reports-method-brand p{flex:1 0 96px;margin:0;font-size:12px;font-weight:650;line-height:1.4;color:#57483f}
+.reports-perspective h3{font-size:clamp(24px,2.2vw,32px);line-height:1.14;letter-spacing:-.035em;font-weight:580;margin:0 0 14px}
+.reports-perspective>p{line-height:1.55;margin:0 0 20px}
+.reports-method-output{border-top:1px solid #24232935;padding-top:16px;font-size:14px;line-height:1.55;margin-top:auto}
+.reports-method-output h4{font-size:14px;line-height:1.4;font-weight:700;margin:0 0 7px}
+.reports-method-output p{margin:0}
+.reports-method-output .reports-example{background:#ffffff90;border:1px solid #24232925;padding:12px 14px;margin-top:14px}
+.reports-example strong{display:block;margin-bottom:3px;font-size:12px;font-weight:700}
 .reports-upload-panel{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;background:#eeece5;padding:clamp(24px,4vw,48px);margin-top:30px}
 .reports-upload-copy h3{font-size:clamp(32px,3.5vw,49px);line-height:1.03;font-weight:500;letter-spacing:-.045em;margin:16px 0 22px}
 .reports-upload-copy>p:last-child{font-size:17px;line-height:1.65;max-width:420px}
@@ -74,9 +76,7 @@
 .reports-official p{font-size:14px;line-height:1.6;max-width:650px;margin:0}
 .reports-official a{font-size:13px;font-weight:600;display:inline-flex;gap:10px;align-items:center;color:inherit;text-underline-offset:4px}
 .reports-page .product-next{margin-top:0}
+@media(max-width:980px){.reports-perspectives{grid-template-columns:1fr;gap:16px}.reports-method-brand{min-height:auto}}
 @media(max-width:850px){.reports-hero-grid{grid-template-columns:1fr}.reports-hero-preview{display:none}.reports-services{grid-template-columns:1fr;gap:32px}.reports-services article{display:block}.reports-services h3{margin-top:12px}.reports-services a{justify-content:flex-start}.reports-upload-panel{grid-template-columns:1fr;gap:20px}.reports-upload-copy>p:last-child{max-width:none}}
-@media(max-width:650px){.reports-hero-grid{padding-block:38px 42px}.reports-hero-copy h1{font-size:clamp(40px,11.5vw,58px)}.reports-hero-lead{font-size:17px;margin-block:22px}.reports-hero-actions{align-items:stretch;flex-direction:column;gap:18px}.reports-hero-actions .gateway-action{width:100%}.reports-hero-registration{font-size:12px}.reports-perspectives{grid-template-columns:1fr;gap:20px}.reports-method-brand{gap:18px}.reports-method-brand img{width:106px}.reports-method-brand p{font-size:23px}.reports-method-brand span{font-size:11px}.reports-upload-panel{padding:24px 16px}.reports-dropzone{padding:25px 16px}.reports-dropzone .gateway-action{font-size:14px;width:100%}.reports-audiences{grid-template-columns:1fr;gap:20px;padding-block:40px}.reports-free{scroll-margin-top:150px}.reports-services h3{font-size:32px}}
+@media(max-width:650px){.reports-hero-grid{padding-block:38px 42px}.reports-hero-copy h1{font-size:clamp(40px,11.5vw,58px)}.reports-hero-lead{font-size:17px;margin-block:22px}.reports-hero-actions{align-items:stretch;flex-direction:column;gap:18px}.reports-hero-actions .gateway-action{width:100%}.reports-hero-registration{font-size:12px}.reports-perspectives{grid-template-columns:1fr;gap:20px}.reports-method-brand{gap:12px 16px}.reports-upload-panel{padding:24px 16px}.reports-dropzone{padding:25px 16px}.reports-dropzone .gateway-action{font-size:14px;width:100%}.reports-audiences{grid-template-columns:1fr;gap:20px;padding-block:40px}.reports-free{scroll-margin-top:150px}.reports-services h3{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.reports-hero-preview{transform:none}.reports-perspective,.reports-dropzone{transition:none}.reports-perspective:hover{transform:none}}
-.reports-design-review { margin-top: 24px; padding: clamp(24px, 3vw, 38px); background: #fffdf7; border-left: 4px solid #242329; }
-.reports-design-review h3 { margin: 0; font-size: clamp(24px, 2.6vw, 36px); }
-.reports-design-review p { max-width: 65ch; line-height: 1.6; }
