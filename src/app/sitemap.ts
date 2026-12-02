@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         "/my-impact-director/",
         "/social-impact-excellence/",
         "/charity-impact-reports/",
+        "/pricing/",
         "/our-mission/",
         "/contact/",
         "/are-you-sorp-ready/",

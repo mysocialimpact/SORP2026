@@ -1,0 +1,83 @@
+// Public platform offers. No paid software subscriptions are on sale in public beta.
+export const platformPlans = [
+  {
+    id: "free",
+    name: "Free Public Beta",
+    price: "£0",
+    status: "Available now",
+    intro: "One account. One charity. Save your progress and return. No card required.",
+    highlights: [
+      "Full Are You SORP Ready? assessment",
+      "Ask SORP and an initial automated report review",
+      "Introductory Social Impact Excellence guidance",
+    ],
+    details: [
+      "Complete the full SORP readiness journey and keep your result in your account.",
+      "Ask three free SORP questions with official references.",
+      "Upload one report for three digital reviews: Social Impact Claims Code, Social Impact Excellence and the Impact Design Review.",
+      "Use the introductory Social Impact Excellence maturity assessment and its guidance.",
+      "Save progress and see available products through one basic platform account.",
+      "Human review, advice and implementation support are optional and charged separately.",
+    ],
+  },
+  {
+    id: "plus",
+    name: "Plus",
+    price: "£29",
+    suffix: "/month",
+    status: "Planned",
+    intro: "More depth for one organisation ready to keep improving.",
+    highlights: [
+      "Greater AI and Ask SORP usage",
+      "Deeper impact report analysis",
+      "Full improvement framework and tracking",
+    ],
+    details: [
+      "Everything in Free.",
+      "Planned higher Ask SORP and AI usage allowances; exact fair-use limits will be published before launch.",
+      "Planned more extensive impact report analysis and additional reporting functionality.",
+      "Planned access to the full Social Impact Excellence framework.",
+      "Planned self-service impact improvement planning, progress tracking and team collaboration.",
+      "This subscription is not yet on sale and no checkout is currently available.",
+    ],
+  },
+  {
+    id: "adviser",
+    name: "Adviser",
+    price: "£99",
+    suffix: "/month",
+    status: "Planned",
+    intro: "A professional workspace for advisers supporting several charities.",
+    highlights: [
+      "Multiple charity organisations",
+      "Client permissions and progress",
+      "Adviser and team collaboration",
+    ],
+    details: [
+      "Everything planned for Plus.",
+      "Planned adviser dashboard and management of multiple charity organisations.",
+      "Planned access to assessments, answers and progress only where the client has authorised it.",
+      "Planned ability to complete assessments on behalf of clients and invite clients or team members.",
+      "Planned higher usage allowances; exact limits will be published before launch.",
+      "This subscription is not yet on sale and no checkout is currently available.",
+    ],
+  },
+  {
+    id: "enterprise",
+    name: "Bespoke",
+    price: "Let’s talk",
+    status: "By arrangement",
+    intro: "For larger teams, portfolios and requirements that need a tailored approach.",
+    highlights: [
+      "High-volume organisational use",
+      "Larger teams and client portfolios",
+      "Tailored onboarding and support",
+    ],
+    details: [
+      "Bespoke human-led support and partnership scoping are available by arrangement today.",
+      "Potential software scope can include larger teams, client portfolios and high-volume usage.",
+      "Advanced integrations and organisation-specific platform requirements are subject to discovery and agreement; they are not off-the-shelf features today.",
+      "Onboarding, support, ongoing advice and Impact Director relationships are priced to the agreed scope.",
+    ],
+  },
+] as const;

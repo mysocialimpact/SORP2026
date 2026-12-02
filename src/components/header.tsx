@@ -50,6 +50,7 @@ export function Header() {
           <span className="gateway-tagline">REPORTING FOR GREATER IMPACT</span>
         </Link>
         <nav className="gateway-directory-nav" aria-label="Platform information">
+          <Link href="/pricing/" aria-current={pathname.replace(/\/$/, "") === "/pricing" ? "page" : undefined}>Pricing</Link>
           <Link href="/our-mission/">Our Mission <Arrow diagonal /></Link>
           <Link href="/accountants-advisers/">Find Accountants <Arrow diagonal /></Link>
           <Link href="/contact/">Contact Us <Arrow diagonal /></Link>

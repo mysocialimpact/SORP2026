@@ -1,121 +1,10 @@
-"use client";
-
 import Link from "next/link";
 import { BetaToolAction } from "./beta-tool-entry";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { PlatformPlans } from "./platform-plans";
 
-const plans = [
-  {
-    id: "free",
-    name: "FREE PUBLIC BETA",
-    price: "£0",
-    status: "Available now",
-    intro: "One account. One charity. Save your progress and return. No card required.",
-    highlights: [
-      "Full Are You SORP Ready? assessment",
-      "Ask SORP and an initial automated report review",
-      "Introductory Social Impact Excellence guidance",
-    ],
-    details: [
-      "Complete the full SORP readiness journey and keep your result in your account.",
-      "Ask three free SORP questions with official references.",
-      "Review one impact report through both the Social Impact Claims Code and Social Impact Excellence perspectives.",
-      "Use the introductory Social Impact Excellence maturity assessment and its guidance.",
-      "Save progress and see available products through one basic platform account.",
-      "Human review, advice and implementation support are optional and charged separately.",
-    ],
-  },
-  {
-    id: "plus",
-    name: "PLUS",
-    price: "£29",
-    suffix: "/month",
-    status: "Planned",
-    intro: "More depth for one organisation ready to keep improving.",
-    highlights: [
-      "Greater AI and Ask SORP usage",
-      "Deeper impact report analysis",
-      "Full improvement framework and tracking",
-    ],
-    details: [
-      "Everything in Free.",
-      "Planned higher Ask SORP and AI usage allowances; exact fair-use limits will be published before launch.",
-      "Planned more extensive impact report analysis and additional reporting functionality.",
-      "Planned access to the full Social Impact Excellence framework.",
-      "Planned self-service impact improvement planning, progress tracking and team collaboration.",
-      "This subscription is not yet on sale and no checkout is currently available.",
-    ],
-  },
-  {
-    id: "adviser",
-    name: "ADVISER",
-    price: "£99",
-    suffix: "/month",
-    status: "Planned",
-    intro: "A professional workspace for advisers supporting several charities.",
-    highlights: [
-      "Multiple charity organisations",
-      "Client permissions and progress",
-      "Adviser and team collaboration",
-    ],
-    details: [
-      "Everything planned for Plus.",
-      "Planned adviser dashboard and management of multiple charity organisations.",
-      "Planned access to assessments, answers and progress only where the client has authorised it.",
-      "Planned ability to complete assessments on behalf of clients and invite clients or team members.",
-      "Planned higher usage allowances; exact limits will be published before launch.",
-      "This subscription is not yet on sale and no checkout is currently available.",
-    ],
-  },
-  {
-    id: "enterprise",
-    name: "ENTERPRISE",
-    price: "Bespoke",
-    status: "By arrangement",
-    intro: "For larger teams, portfolios and requirements that need a tailored approach.",
-    highlights: [
-      "High-volume organisational use",
-      "Larger teams and client portfolios",
-      "Tailored onboarding and support",
-    ],
-    details: [
-      "Bespoke human-led support and partnership scoping are available by arrangement today.",
-      "Potential software scope can include larger teams, client portfolios and high-volume usage.",
-      "Advanced integrations and organisation-specific platform requirements are subject to discovery and agreement; they are not off-the-shelf features today.",
-      "Onboarding, support, ongoing advice and Impact Director relationships are priced to the agreed scope.",
-    ],
-  },
-] as const;
+
 
 export function HomepagePricing() {
-  const track = useRef<HTMLOListElement>(null);
-  const [canGoBack, setCanGoBack] = useState(false);
-  const [canGoForward, setCanGoForward] = useState(true);
-  const [plansExpanded, setPlansExpanded] = useState(false);
-
-  const updateControls = useCallback(() => {
-    const element = track.current;
-    if (!element) return;
-    setCanGoBack(element.scrollLeft > 8);
-    setCanGoForward(element.scrollLeft + element.clientWidth < element.scrollWidth - 8);
-  }, []);
-
-  useEffect(() => {
-    const element = track.current;
-    if (!element) return;
-    updateControls();
-    const observer = new ResizeObserver(updateControls);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [updateControls]);
-
-  function move(direction: -1 | 1) {
-    const element = track.current;
-    if (!element) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element.scrollBy({ left: direction * element.clientWidth * 0.78, behavior: reduceMotion ? "auto" : "smooth" });
-  }
-
   return (
     <section className="homepage-pricing" id="pricing" aria-labelledby="pricing-title">
       <div className="gateway-width homepage-pricing-head">
@@ -124,32 +13,9 @@ export function HomepagePricing() {
           <h2 id="pricing-title">Powerful tools.<br /><span>Free wherever possible.</span></h2>
           <p>Free Public Beta is available now. Plus and Adviser are future options; no subscription is needed to try the beta.</p>
         </div>
-        <div className="homepage-pricing-controls" aria-label="Browse plans">
-          <button type="button" onClick={() => move(-1)} disabled={!canGoBack} aria-controls="homepage-plans" aria-label="Previous plan">←</button>
-          <button type="button" onClick={() => move(1)} disabled={!canGoForward} aria-controls="homepage-plans" aria-label="Next plan">→</button>
-        </div>
+        <Link className="homepage-directory-link" href="/pricing/">See full pricing and support options →</Link>
       </div>
-
-      <ol id="homepage-plans" ref={track} className="homepage-plan-track" onScroll={updateControls} tabIndex={0} aria-label="Membership plans; swipe or use the arrow buttons to explore">
-        {plans.map((plan) => (
-          <li key={plan.id} className={`homepage-plan is-${plan.id}`}>
-            <div className="homepage-plan-top"><span>{plan.name}</span><small>{plan.status}</small></div>
-            <p className="homepage-plan-price">{plan.price}{"suffix" in plan && <small>{plan.suffix}</small>}</p>
-            <p className="homepage-plan-intro">{plan.intro}</p>
-            <ul className="homepage-plan-highlights">{plan.highlights.map(item => <li key={item}>{item}</li>)}</ul>
-            <details open={plansExpanded}>
-              <summary
-                aria-expanded={plansExpanded}
-                onClick={event => {
-                  event.preventDefault();
-                  setPlansExpanded(expanded => !expanded);
-                }}
-              >{plansExpanded ? "Hide everything included" : "See everything included"}</summary>
-              <ul>{plan.details.map(item => <li key={item}>{item}</li>)}</ul>
-            </details>
-          </li>
-        ))}
-      </ol>
+      <div className="gateway-width"><PlatformPlans /></div>
 
       <div className="gateway-width">
         <div className="homepage-beta-invitation">
@@ -168,7 +34,7 @@ export function HomepagePricing() {
             <p>Use the software independently, then bring in human expertise only when it would genuinely help.</p>
             <ul>
               <li><strong>£0 — Self-service</strong><span>Free tools and guidance.</span></li>
-              <li><Link href="/are-you-sorp-ready/review/booking?session=60"><strong>£100/hour — Expert support</strong><span>Professional support when useful.</span></Link></li>
+              <li><Link href="/are-you-sorp-ready/review/booking?session=60"><strong>£100 — Readiness and wider evidence</strong><span>Prepared 60-minute review of your assessment and one wider evidence source.</span></Link></li>
               <li><strong>Bespoke — Projects and partnerships</strong><span>Tailored support for more substantial engagements.</span></li>
             </ul>
             <p className="homepage-smaller-charity">Smaller charity? We may be able to offer reduced rates. Just ask!</p>
