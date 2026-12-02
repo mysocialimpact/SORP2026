@@ -1,9 +1,22 @@
 import "server-only";
 import { query, transaction } from "@/lib/console/db";
 import { guestContribution } from "./guest";
+import { contributionDatabaseFailure } from "./diagnostics";
 
 type Stage = "checkout" | "status";
 const windowSeconds = 600;
+const lastReported = new Map<string, number>();
+
+function report(stage: Stage, reason: string) {
+  // Bound log frequency for anonymous endpoints and never include input,
+  // cookies, payment URLs, database details or raw errors.
+  const label = `${stage}:${reason}`;
+  const now = Date.now();
+  if (now - (lastReported.get(label) ?? 0) < 60_000) return;
+  lastReported.set(label, now);
+  console.warn("[sorp-voluntary-contribution]", label);
+}
+
 
 async function rate(stage: Stage, visitorKey: string, globalKey: string) {
   const slot = Math.floor(Date.now() / 1000 / windowSeconds);
@@ -34,19 +47,36 @@ export function handleGuestContribution(request: Request, stage: Stage) {
   const key = process.env.CRON_SECRET;
   const backend = process.env.SORP_BACKEND_ORIGIN;
   // An isolated (or ordinary) Preview cannot create live Stripe sessions.
-  if (process.env.VERCEL_ENV !== "production" || !key || !backend)
+  if (process.env.VERCEL_ENV !== "production" || !key || !backend) {
+    if (process.env.NEXT_PUBLIC_SITE_BUILD_ENVIRONMENT === "production") {
+      report(stage, process.env.VERCEL_ENV !== "production" ? "deployment_not_production"
+        : !key ? "signing_configuration_missing" : "payment_service_configuration_missing");
+    }
     return guestContribution(request, stage, null);
+  }
   let upstreamOrigin: URL;
   try {
     upstreamOrigin = new URL(backend);
     if (upstreamOrigin.protocol !== "https:" || upstreamOrigin.username || upstreamOrigin.password) throw new Error();
   } catch {
+    report(stage, "payment_service_configuration_invalid");
     return guestContribution(request, stage, null);
   }
   return guestContribution(request, stage, {
     key,
     origin: "https://sorp2026.org",
-    rate,
+    async rate(operation, visitorKey, globalKey) {
+      if (!process.env.CONSOLE_DATABASE_URL) {
+        report(operation, "rate_database_configuration_missing");
+        throw new Error("Rate database unavailable");
+      }
+      try {
+        return await rate(operation, visitorKey, globalKey);
+      } catch (cause) {
+        report(operation, contributionDatabaseFailure(cause));
+        throw cause;
+      }
+    },
     async upstream(operation, payload) {
       const url = new URL(operation === "checkout" ? "/api/sorp-payments/checkout" : "/api/sorp-payments/status", upstreamOrigin);
       const result = await fetch(url, {
@@ -57,7 +87,10 @@ export function handleGuestContribution(request: Request, stage: Stage) {
         cache: "no-store",
         signal: AbortSignal.timeout(15_000),
       });
-      if (!result.ok) throw new Error("Existing payment service was unavailable");
+      if (!result.ok) {
+        report(operation, "upstream_status_" + result.status);
+        throw new Error("Existing payment service was unavailable");
+      }
       return result.json();
     },
   });
