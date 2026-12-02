@@ -37,6 +37,15 @@ const config: NextConfig = {
             destination: "https://sorp2026.org/:path*",
             permanent: true,
           },
+          // Only these public pages open the guest contribution form. Keep
+          // it on the canonical HTTPS origin, without allowing alias origins
+          // or changing routing for other pages and internal APIs.
+          ...["/", "/pricing"].map(source => ({
+            source,
+            has: [{ type: "host" as const, value: "sorp2026\\.vercel\\.app" }],
+            destination: `https://sorp2026.org${source}`,
+            permanent: true,
+          })),
         ]
       : legacy;
   },

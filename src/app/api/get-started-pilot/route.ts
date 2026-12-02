@@ -1,8 +1,11 @@
+import {randomBytes} from "node:crypto";
+import {fixtureMailbox} from "@/lib/sorp-auth/free-mailbox";
+import {freePilotOwner} from "@/lib/sorp-auth/free-pilot-owner";
 import { z } from "zod";
-import { independentIdentity } from "@/lib/sorp-auth/identity";
-import { previewMailEnabled } from "@/lib/sorp-auth/preview-mail";
+
+import { previewMailEnabled, readPreviewVerification } from "@/lib/sorp-auth/preview-mail";
 import { sorpAuth } from "@/lib/sorp-auth/auth";
-import { isIsolatedCustomerIdentity } from "@/lib/customer-isolation";
+
 import { freeAccountPilotEnabled, PILOT_WELCOME, PILOT_VERIFIED } from "@/lib/sorp-auth/get-started-pilot-paths";
 
 export const runtime = "nodejs";
@@ -48,9 +51,17 @@ export async function POST(request: Request) {
       return fail("Sign in from this website only.", 403);
     if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
       return fail("Unexpected sign-in request format.", 415);
-    const result = z.discriminatedUnion("action", [login, signup]).safeParse(await readSmallJson(request));
+    const body = await readSmallJson(request);
+    if (body?.action === "fixture-inbox") {
+      const cookie = "__Host-sorp_free_inbox="+randomBytes(32).toString("hex");
+      const current = fixtureMailbox(request.headers.get("cookie"));
+      const fixture = current || fixtureMailbox(cookie)!;
+      return json({email:fixture.email},200,current ? [] : [cookie+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=3600"]);
+    }
+    const result = z.discriminatedUnion("action", [login, signup]).safeParse(body);
     if (!result.success) return fail("Check your email and password and try again.", 400);
     const { action, ...input } = result.data;
+    if (action === "signup" && fixtureMailbox(request.headers.get("cookie"))?.email !== input.email.toLowerCase()) return fail("Use your own preview inbox address.",400);
     const provider = new URL(action === "login" ? "/api/sorp-auth/sign-in/email" : "/api/sorp-auth/sign-up/email", origin);
     const providerHeaders = new Headers(request.headers);
     providerHeaders.delete("content-length");
@@ -75,8 +86,8 @@ export async function POST(request: Request) {
     const setNames = new Set(newCookies.map(value => value.split("=")[0]));
     const retained = (headers.get("cookie") || "").split(";").map(c => c.trim()).filter(c => c && !setNames.has(c.split("=")[0]));
     headers.set("cookie", newCookies.concat(retained).join("; "));
-    const account = await independentIdentity(headers);
-    if (!account || account.platformAccess.founder || account.platformAccess.memberships.length || isIsolatedCustomerIdentity(account)) return fail("This account already uses a different SORP workspace.", 403);
+    const account = await freePilotOwner(headers);
+    if (!account) return fail("This account already uses a different SORP workspace.", 403);
     return json({ signedIn: true }, 200, issued);
   } catch { return fail("The sign-in service is unavailable.", 503); }
 }
@@ -87,10 +98,16 @@ export async function GET(request: Request) {
     const origin = expectedOrigin(request);
     const url = new URL(request.url);
     if (url.searchParams.get("action") === "session") {
-      const account = await independentIdentity(request.headers);
-      if (!origin || !account || account.platformAccess.founder || account.platformAccess.memberships.length || isIsolatedCustomerIdentity(account))
+      const account = await freePilotOwner(request.headers);
+      if (!origin || !account)
         return json({ signedIn: false });
       return json({ signedIn: true });
+    }
+    if (origin && url.searchParams.get("action") === "fixture-inbox") {
+      const mailbox = fixtureMailbox(request.headers.get("cookie"));
+      if (!mailbox) return fail("No test inbox.",404);
+      const link = await readPreviewVerification(mailbox.email,mailbox.key);
+      return json({link:link || null});
     }
     const token = url.searchParams.get("token") || "";
     if (!origin || url.searchParams.get("action") !== "verify" || !/^[A-Za-z0-9._-]{20,4096}$/.test(token))

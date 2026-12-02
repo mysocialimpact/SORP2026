@@ -36,8 +36,10 @@ function downloadText(text: string, filename: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoStart?: boolean; inlineOwnerId?: string }) {
+export function DirectorAssessment({ autoStart = false, inlineOwnerId, freePilot = false }: { autoStart?: boolean; inlineOwnerId?: string; freePilot?: boolean }) {
   const router = useRouter();
+  const api = freePilot ? "/api/get-started-pilot/assessment/" : "/api/impact-director/";
+  const cachePrefix = freePilot ? "sorp-free-readiness:" : "msi-director-account:";
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [owner, setOwner] = useState<Owner | null>(null);
   const [ready, setReady] = useState(false);
@@ -65,7 +67,7 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
   }, [draft]);
   useEffect(() => {
     const controller = new AbortController();
-    void fetch("/api/impact-director/", {
+    void fetch(api, {
       cache: "no-store",
       signal: controller.signal,
     })
@@ -73,7 +75,7 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
         const data = await response.json();
         if (controller.signal.aborted) return;
         if (response.status === 401) {
-          router.replace(inlineOwnerId
+          router.replace(freePilot ? "/get-started/pilot/" : inlineOwnerId
             ? signInHref("/my-impact-director/#ai-readiness")
             : registrationHref(currentAccountDestination("/my-impact-director/workspace/#assessment")));
           return;
@@ -92,14 +94,14 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
                 step: autoStart || window.location.hash === "#assessment" ? 0 : -1,
                 organisation: data.account.organisation || "",
               };
-          const shared = !remote.organisation ? await loadSharedContext(controller.signal).catch(() => null) : null;
+          const shared = !freePilot && !remote.organisation ? await loadSharedContext(controller.signal).catch(() => null) : null;
           if (shared?.charity?.candidate.name) remote.organisation = shared.charity.candidate.name;
           saved.current = JSON.stringify(remote);
           setDraft(remote);
           try {
             const pending = JSON.parse(
               sessionStorage.getItem(
-                `msi-director-account:${data.account.id}`,
+                `${cachePrefix}${data.account.id}`,
               ) || "null",
             );
             if (
@@ -131,7 +133,7 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
         }
       });
     return () => controller.abort();
-  }, [autoStart, inlineOwnerId, router]);
+  }, [api, autoStart, cachePrefix, freePilot, inlineOwnerId, router]);
   useEffect(() => {
     function activate() {
       if (window.location.hash === "#assessment") setExpanded(true);
@@ -153,7 +155,7 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
       while (saved.current !== JSON.stringify(latest.current)) {
         const snapshot = JSON.stringify(latest.current);
         setStatus("Saving to your account…");
-        const response = await fetch("/api/impact-director/", {
+        const response = await fetch(api, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
@@ -176,7 +178,7 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
         saved.current = snapshot;
         try {
           sessionStorage.setItem(
-            `msi-director-account:${owner.id}`,
+            `${cachePrefix}${owner.id}`,
             JSON.stringify({ revision: data.revision, draft: latest.current }),
           );
           if (claiming.current) {
@@ -187,7 +189,7 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
           /* The account save is authoritative even if browser storage is full. */
         }
         setError("");
-        setStatus("Saved to your account · available from My Dashboard.");
+        setStatus(freePilot ? "Saved to your free preview account." : "Saved to your account · available from My Dashboard.");
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Your save did not complete.");
@@ -216,7 +218,7 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
     }
     try {
       sessionStorage.setItem(
-        `msi-director-account:${owner.id}`,
+        `${cachePrefix}${owner.id}`,
         JSON.stringify({ revision: revision.current, draft }),
       );
     } catch {
@@ -224,7 +226,7 @@ export function DirectorAssessment({ autoStart = false, inlineOwnerId }: { autoS
     }
     const timer = setTimeout(() => void saveRef.current(), 400);
     return () => clearTimeout(timer);
-  }, [draft, owner, ready, locked]);
+  }, [cachePrefix, draft, owner, ready, locked]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       if (

@@ -6,5 +6,5 @@ export const PILOT_VERIFY_API = "/api/get-started-pilot/?action=verify";
 export function freeAccountPilotEnabled() {
   return process.env.VERCEL_ENV === "preview" &&
     process.env.SORP_GET_STARTED_FREE_ACCOUNT_PILOT === "true" &&
-    process.env.SORP_AUTH_CUTOVER_ENABLED !== "true";
+    process.env.SORP_AUTH_CUTOVER_ENABLED !== "true" && process.env.SORP_AUTH_STAGING_ENABLED !== "true";
 }

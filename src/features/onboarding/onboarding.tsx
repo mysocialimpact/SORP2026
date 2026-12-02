@@ -71,11 +71,11 @@ function publicLink(value: string) {
     return "";
   }
 }
-export function Onboarding({ previewEmailSandbox = false, signedInEnrichment = false, onAccountCreated }: { previewEmailSandbox?: boolean; signedInEnrichment?: boolean; onAccountCreated?: () => void }) {
+export function Onboarding({ previewEmailSandbox = false, signedInEnrichment = false, freePilotReturn = false, onAccountCreated }: { freePilotReturn?: boolean; previewEmailSandbox?: boolean; signedInEnrichment?: boolean; onAccountCreated?: () => void }) {
   const audience = useSyncExternalStore(subscribeAudience, readAudience, serverAudience);
   const [previewVerificationUrl, setPreviewVerificationUrl] = useState("");
   const params = useSearchParams(),
-    destination = safeDestination(params.get("next") || params.get("return") || "/are-you-sorp-ready/review/?entry=intro");
+    destination = freePilotReturn ? "/get-started/pilot/" : safeDestination(params.get("next") || params.get("return") || "/are-you-sorp-ready/review/?entry=intro");
   const [state, setState] = useState<Conversation>(initialConversation),
     [mode, setMode] = useState<"conversation" | "form">("conversation");
   const [begun, setBegun] = useState(false);
