@@ -77,7 +77,7 @@ export default function Home() {
           </div>
           <ul className="homepage-beta-tools" aria-label="Explore the available beta tools">
             <li><a href="/ask-sorp/"><strong>Ask SORP →</strong><span>Practical guidance. Three free questions.</span></a></li>
-            <li><a href="/charity-impact-reports/"><strong>Charity Impact Reports →</strong><span>One report, two free review perspectives.</span></a></li>
+            <li><a href="/charity-impact-reports/"><strong>Charity Impact Reports →</strong><span>Three digital reviews of claims and credibility, impact management, and communication and design. Your first report review is free.</span></a></li>
             <li><a href="/social-impact-excellence/"><strong>Social Impact Excellence →</strong><span>A baseline across five impact pillars.</span></a></li>
             <li><a href="/my-impact-director/"><strong>My Impact Director →</strong><span>Free AI readiness assessment; expert support by arrangement.</span></a></li>
           </ul>

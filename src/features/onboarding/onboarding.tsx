@@ -1,4 +1,5 @@
 "use client";
+import { SignInMethods, type ProviderAvailability } from "@/components/sign-in-methods";
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
 import { invitationTokenFromDestination } from "@/lib/account-navigation";
@@ -71,7 +72,7 @@ function publicLink(value: string) {
     return "";
   }
 }
-export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbox?: boolean }) {
+export function Onboarding({ previewEmailSandbox = false, providers }: { previewEmailSandbox?: boolean; providers:ProviderAvailability }) {
   const audience = useSyncExternalStore(subscribeAudience, readAudience, serverAudience);
   const [previewVerificationUrl, setPreviewVerificationUrl] = useState("");
   const params = useSearchParams(),
@@ -901,7 +902,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
             <Link href={destination}>Continue to {product} →</Link>
           </>
         ) : (
-          <form onSubmit={(e) => void createAccount(e)}>
+          <>
             <p className="onboarding-eyebrow">YOUR FREE SORP 2026 ACCOUNT</p>
             <h2>
               Make it yours,
@@ -912,6 +913,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
               Creating an account for <strong>{state.facts.email}</strong>. Your
               next stop is {product}.
             </p>
+            <SignInMethods next={`/get-started/?next=${encodeURIComponent(destination)}`} providers={providers}><form onSubmit={(e) => void createAccount(e)}>
             <label>
               Choose a password
               <input
@@ -953,7 +955,7 @@ export function Onboarding({ previewEmailSandbox = false }: { previewEmailSandbo
               </Link>
               . Your existing work and subscriptions stay with your account.
             </p>
-          </form>
+          </form></SignInMethods></>
         )}
       </dialog>
     </main>

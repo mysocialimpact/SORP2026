@@ -25,6 +25,7 @@
     "exceljs": "^4.4.0",
     "fast-xml-parser": "^5.11.2",
     "ipaddr.js": "^2.5.0",
+    "jose": "^6.2.19",
     "jszip": "^3.10.2",
     "kysely": "0.29.6",
     "leaflet": "^1.9.4",

@@ -34,9 +34,9 @@ export async function founderIdentity(cookie?: string): Promise<FounderIdentity>
   return { id: account.id, email: account.email.trim().toLowerCase(), name: typeof account.name === "string" ? account.name : undefined };
 }
 
-export async function protectFounderPage() {
+export async function protectFounderPage(destination = "/founder/") {
   try { return await founderIdentity((await cookies()).toString()); }
-  catch (error) { if (error instanceof AccessError && error.status === 403) redirect("/console/unauthorised/"); redirect("/login/?next=/founder/"); }
+  catch (error) { if (error instanceof AccessError && error.status === 403) redirect("/console/unauthorised/"); redirect(`/login/?next=${encodeURIComponent(destination)}`); }
 }
 
 export async function protectFounderRequest(request: Request) {

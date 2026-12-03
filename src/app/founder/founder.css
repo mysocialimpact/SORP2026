@@ -1,3 +1,17 @@
+.founder-directory { margin-bottom:2rem; }
+.founder-directory h1,.roadmap h1 { font-size:clamp(2.4rem,5vw,4rem); margin:.25em 0; }
+.founder-directory nav { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; }
+.founder-directory a,.roadmap a { color:var(--founder-purple); }
+.roadmap { max-width:70rem; }
+.roadmap section { margin-block:2rem; }
+.roadmap-item { margin:.5rem 0; padding:1rem; background:white; border:1px solid var(--founder-line); }
+.roadmap-item summary,.roadmap>details>summary { cursor:pointer; }
+.roadmap-item summary strong { margin-inline:.65rem; }
+.roadmap-item summary span { color:#4d6456; }
+.roadmap-form { margin-top:1rem; }
+.roadmap dl { max-width:48rem; }
+.roadmap dl div { display:flex; justify-content:space-between; gap:1rem; padding:.6rem 0; border-bottom:1px solid var(--founder-line); }
+.roadmap dd { font-weight:700; }
 :root { --founder-ink:#242329; --founder-paper:#f5f2ec; --founder-line:#d4cfc6; --founder-green:#53725e; --founder-green-soft:#dce9dc; --founder-purple:#493b72; }
 * { box-sizing:border-box; }
 .founder-page { min-height:100vh; background:var(--founder-paper); color:var(--founder-ink); padding:40px 4vw 100px; }

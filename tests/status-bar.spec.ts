@@ -11,11 +11,12 @@ test("status bar updates from visitor to a verified founder and plan without ove
   } : { signedIn: false } }));
   await page.goto("/");
   const bar = page.getByLabel("Website build information and account status");
-  await expect(bar).toContainText("Build");
-  await expect(bar).toContainText(/PRODUCTION|PREVIEW|DEVELOPMENT/);
-  await expect(bar).toContainText("VISITOR");
+  await expect(page.getByLabel("Public beta")).toBeVisible();
+  await expect(bar).toHaveCount(0);
   founder = true;
   await page.evaluate(() => window.dispatchEvent(new Event("sorp2026:account-changed")));
+  await expect(bar).toContainText("Build");
+  await expect(bar).toContainText(/PRODUCTION|PREVIEW|DEVELOPMENT/);
   await expect(bar).toContainText("FOUNDER");
   await expect(bar).toContainText("Control Centre");
   await expect(bar).not.toContainText("3 AI questions");
@@ -37,7 +38,7 @@ test("verified founder sees management destinations from public pages, without c
   await expect(tabs.locator(".is-director")).toHaveAttribute("href", "/founder/#impactDirector");
   await expect(tabs.locator(".is-account")).toContainText("Manage Accounts");
   await expect(tabs.locator(".is-account")).toHaveAttribute("href", "/founder/#organisations");
-  await expect(page.getByRole("link", { name: "Founder Dashboard" })).toHaveAttribute("href", "/founder/");
+  await expect(page.getByRole("link", { name: "Founder View" })).toHaveAttribute("href", "/founder/");
   founder = false;
   await page.reload();
   await expect(tabs.locator(".is-ask")).toHaveAttribute("href", "/ask-sorp/");
@@ -58,7 +59,7 @@ test("founder can deliberately view the customer dashboard and return to the con
   await page.goto("/dashboard/?mode=customer");
   await expect(page).toHaveURL(/\/dashboard\/\?mode=customer/);
   await expect(page.getByRole("heading", { name: "Where you are." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Founder Control Centre" }).first()).toHaveAttribute("href", "/founder/");
+  await expect(page.getByRole("link", { name: "Founder View" }).first()).toHaveAttribute("href", "/founder/");
   await expect(page.getByRole("navigation", { name: "SORP2026 products" }).locator(".is-ready")).toHaveAttribute("href", "/are-you-sorp-ready/");
   await page.goto("/dashboard/");
   await expect(page).toHaveURL(/\/founder\//);
@@ -68,12 +69,12 @@ test("the compact iPhone status remains legible and does not wrap or overlap", a
   await page.setViewportSize({ width: 320, height: 700 });
   await page.route("**/api/readiness-account/", route => route.fulfill({ json: {
     signedIn: true,
-    platformAccess: { founder: false, memberships: [{ entitlement: { plan: "Plus", status: "standard" } }] },
+    platformAccess: { founder: true, memberships: [{ entitlement: { plan: "Plus", status: "standard" } }] },
   } }));
   await page.goto("/");
   const bar = page.getByLabel("Website build information and account status");
   await expect(bar).toBeVisible();
-  await expect(bar.locator(".build-account-compact")).toHaveText("PLUS · 3 AI Qs");
+  await expect(bar.locator(".build-account-compact")).toHaveText("FOUNDER · Control Centre");
   const boxes = await Promise.all([bar.locator(".build-release"), bar.locator(".build-account")].map(async locator => locator.boundingBox()));
   expect(boxes[0]!.y + boxes[0]!.height).toBeLessThanOrEqual(boxes[1]!.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -84,6 +85,6 @@ test("an isolated preview identifies the environment separately from the account
   await page.route("**/api/readiness-account/", route => route.fulfill({ json: { signedIn: false } }));
   await page.goto("/");
   const bar = page.getByLabel("Website build information and account status");
-  await expect(bar.locator(".build-isolation-note")).toHaveText("PREVIEW · Synthetic services · AI & payments off");
-  await expect(bar.locator(".build-account-full")).toHaveText("VISITOR · Register to use tools");
+  await expect(bar).toHaveCount(0);
+  await expect(page.getByLabel("Public beta")).toContainText("Preview");
 });

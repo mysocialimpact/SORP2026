@@ -12,6 +12,10 @@ const activeHash = "#ai-readiness";
 
 export function LandingAssessment({ buttonClassName }: { buttonClassName: string }) {
   const { status } = useNavigationAccount();
+  return <AssessmentEntry key={status} status={status} buttonClassName={buttonClassName}/>;
+}
+
+function AssessmentEntry({status, buttonClassName}: {status: ReturnType<typeof useNavigationAccount>["status"]; buttonClassName:string}) {
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -49,7 +53,6 @@ export function LandingAssessment({ buttonClassName }: { buttonClassName: string
   }, []);
 
   useEffect(() => {
-    if (status !== "signed-in") setOwnerId(null);
     const followAnchor = () => { if (status === "signed-in" && window.location.hash === activeHash) void open(false); };
     followAnchor();
     window.addEventListener("hashchange", followAnchor);

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { available } from "@/lib/sorp-auth/social";
+import { connection } from "next/server";
 import { Onboarding } from "@/features/onboarding/onboarding";
 import { ToolReturnFragment } from "@/components/tool-return-fragment";
 import { previewMailEnabled } from "@/lib/sorp-auth/preview-mail";
@@ -10,7 +12,8 @@ export const metadata: Metadata = {
     "Talk or type. We’ll help you get started with a more personal SORP 2026 experience.",
   robots: { index: false, follow: false },
 };
-export default function GetStartedPage() {
+export default async function GetStartedPage() {
+  await connection();
   return (
     <Suspense
       fallback={
@@ -20,7 +23,7 @@ export default function GetStartedPage() {
       }
     >
       <ToolReturnFragment />
-      <Onboarding previewEmailSandbox={previewMailEnabled()} />
+      <Onboarding providers={{google:available("google"),apple:available("apple")}} previewEmailSandbox={previewMailEnabled()} />
     </Suspense>
   );
 }

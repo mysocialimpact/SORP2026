@@ -22,7 +22,9 @@ export function Header() {
         <details key={pathname} className="founder-workspace-switch">
           <summary>Workspaces</summary>
           <nav aria-label="Founder workspaces">
-            <Link href="/founder/#home" aria-current={!growthMode ? "page" : undefined}>Founder Control Centre</Link>
+            <Link href="/founder/#home" aria-current={pathname.replace(/\/$/, "") === "/founder" ? "page" : undefined}>Founder Control Centre</Link>
+            <Link href="/founder/roadmap/">Product roadmap</Link>
+            <Link href="/console/">Research console</Link>
             <Link href="/adviser/?workspace=my-social-impact">My Social Impact — Adviser</Link>
             <Link href="/founder/growth/" aria-current={growthMode ? "page" : undefined}>Marketing & Sales</Link>
             <Link href="/" target="_blank" rel="noopener">View Public Website ↗</Link>
