@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { protectPlatformRequest } from "@/lib/platform/auth";
 import { AccessError } from "@/lib/access-error";
 import { query } from "@/lib/console/db";
-import { accessibleDocument, context, discover, listDocuments, upload, confirm, enqueue, drainImpactReviews } from "@/lib/impact-review/service";
+import { accessibleDocument, context, listDocuments, confirm, enqueue, drainImpactReviews } from "@/lib/impact-review/service";
 export const runtime="nodejs";
 export const maxDuration=300;
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{"cache-control":"private, no-store","x-robots-tag":"noindex"}});
@@ -30,18 +30,12 @@ export async function POST(request:Request) {
   try {
     const owner=await protectPlatformRequest(request);
     if(request.headers.get("content-type")?.startsWith("multipart/form-data")) {
-      if(Number(request.headers.get("content-length"))>4_100_000) return json({error:"Choose a PDF up to 4 MB."},413);
-      const form=await request.formData(), file=form.get("file");
-      if(!(file instanceof File)) return json({error:"Choose a PDF."},400);
-      return json(await upload(owner,file));
+      return json({error:"Start new uploads in My Impact Director.",workspace:"https://www.myimpactdirector.com/review?from=sorp2026"},410);
     }
     const raw=await request.text(); if(raw.length>2000) return json({error:"Request too large."},413);
     const body=JSON.parse(raw);
     if(body.action==="discover") {
-      // Existing discoveries persist; repeated visits do not crawl again.
-      const existing=await listDocuments(owner);
-      if(existing.documents.length) return json({found:existing.documents.length,message:"Your previously found reports are ready below."});
-      return json(await discover(owner));
+      return json({error:"Find a new report in My Impact Director.",workspace:"https://www.myimpactdirector.com/review?from=sorp2026"},410);
     }
     if(body.action==="confirm") {await confirm(owner,String(body.id));return json({ok:true});}
     if(body.action==="review" && ["claims","excellence"].includes(body.framework)) {
