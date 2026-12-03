@@ -9,7 +9,7 @@ import "./reports.css";
 
 export const metadata: Metadata = {
   title: "Charity Impact Reports | Free automated impact report review",
-  description: "Get a free evidence-based review of your charity’s impact report. Explore its claims, management evidence and design with My Impact Director.",
+  description: "Choose a free snapshot of your impact claims or reporting practice. Paid reviews cover claims, reporting and design in one report.",
   ...(site.live ? { alternates: { canonical: "/charity-impact-reports/" } } : {}),
 };
 
@@ -20,7 +20,7 @@ export default function CharityImpactReportsPage() {
         <div className="reports-hero-copy">
           <p className="gateway-kicker">Charity Impact Reports</p>
           <h1>Review your charity’s <span>impact report.</span></h1>
-          <p className="reports-hero-lead">Upload your existing impact report and get three separate digital reviews. See which claims your evidence supports, where readers need more detail and what to improve next. Your first automated review is free.</p>
+          <p className="reports-hero-lead">Choose one free snapshot of your charity’s report. Test the evidence behind your claims or explore how you report on impact. Upgrade to assess the same report across all three perspectives, including design.</p>
           <div className="reports-hero-actions">
             <a className="gateway-action" href={impactDirectorLink("/review")}>Start my free review <Arrow/></a>
             <a className="reports-login-link" href={impactDirectorLink("/reviews")}>My saved reports</a>
@@ -28,7 +28,7 @@ export default function CharityImpactReportsPage() {
           <p className="reports-hero-registration">Powered by My Impact Director. Sign in or create your free account in the review workspace.</p>
         </div>
         <div className="reports-hero-preview" aria-label="Report assessment perspectives">
-          <p className="gateway-kicker">Your impact report</p><strong>Upload your report.<br/>Get three digital reviews.</strong>
+          <p className="gateway-kicker">Your impact report</p><strong>One free perspective.<br/>Three when you upgrade.</strong>
           <div className="reports-preview-logos"><Image src="/assets/social-impact-claims-code-transparent.png" alt="Social Impact Claims Code" width={1078} height={1090} priority/><Image src="/assets/social-impact-excellence-transparent.png" alt="Social Impact Excellence" width={1200} height={1200} priority/><Image src="/assets/impact-design-review-transparent.png" alt="The Impact Design Review" width={1536} height={1024} sizes="(max-width: 850px) 96px, 120px"/></div>
           <p>Evidence, impact management and report design.</p>
           <a href="#free-reviews">Explore the assessments <Arrow/></a>
@@ -38,41 +38,41 @@ export default function CharityImpactReportsPage() {
 
     <section id="free-reviews" className="reports-free gateway-width" aria-labelledby="reports-free-title">
       <header className="reports-section-head">
-        <p className="gateway-kicker">Your free assessments</p>
-        <h2 id="reports-free-title">What you get: <span>Three digital reviews.</span></h2>
-        <p>Each review looks at your report from a different angle and gives you specific findings and practical next steps.</p>
+        <p className="gateway-kicker">Your assessment options</p>
+        <h2 id="reports-free-title">One report. <span>Three perspectives.</span></h2>
+        <p>Choose Claims Code or Excellence for your free snapshot. Advanced AI, Ultimate AI and Human Intelligence each cover all three. Paid reviews help keep the free option available.</p>
       </header>
       <div className="reports-perspectives">
         <article className="reports-perspective reports-perspective-claims" aria-labelledby="reports-claims-title">
           <div className="reports-method-brand">
             <Image src="/assets/social-impact-claims-code-transparent.png" alt="" width={1078} height={1090}/>
-            <p>01 · Claims &amp; credibility</p>
+            <p>Free choice · Claims &amp; credibility</p>
           </div>
           <h3 id="reports-claims-title">Social Impact Claims Code</h3>
           <p>See which claims your report supports and where the evidence is missing, unclear or overstated.</p>
           <div className="reports-method-output">
             <h4>What you get</h4>
-            <p>Scores and findings on evidence, proportion, transparency, balance and learning, with recommendations to strengthen your claims.</p>
+            <p>Start with your snapshot scores and one observation. The complete review examines the evidence and recommends practical changes.</p>
             <p className="reports-example"><strong>Example finding</strong> The report shows how many people attended, but not what changed for them. Add follow-up evidence before claiming lasting impact.</p>
           </div>
         </article>
         <article className="reports-perspective reports-perspective-excellence" aria-labelledby="reports-excellence-title">
           <div className="reports-method-brand">
             <Image src="/assets/social-impact-excellence-transparent.png" alt="" width={1200} height={1200}/>
-            <p>02 · Managing impact</p>
+            <p>Free choice · Managing impact</p>
           </div>
           <h3 id="reports-excellence-title">Social Impact Excellence</h3>
           <p>See what your report demonstrates about how your charity understands, manages and communicates its impact.</p>
           <div className="reports-method-output">
             <h4>What you get</h4>
-            <p>Findings across purpose, leadership, data, delivery and communications. This review assesses your report, not your organisation’s full maturity.</p>
+            <p>Your free snapshot looks at what the report discloses. The complete review explores purpose, leadership, data, delivery and communications in more depth.</p>
             <p className="reports-example"><strong>Example finding</strong> The data is useful, but readers can’t see how it informs decisions. Show one change the team made because of the findings.</p>
           </div>
         </article>
         <article className="reports-perspective reports-perspective-design" aria-labelledby="reports-design-title">
           <div className="reports-method-brand">
             <Image src="/assets/impact-design-review-transparent.png" alt="" width={1536} height={1024} sizes="(max-width: 850px) 96px, 120px"/>
-            <p>03 · Design &amp; storytelling</p>
+            <p>Paid reviews · Design &amp; storytelling</p>
           </div>
           <h3 id="reports-design-title">The Impact Design Review</h3>
           <p>See how the writing, layout, storytelling and visuals help readers understand your impact. Creative judgements are indicative.</p>
@@ -85,7 +85,7 @@ export default function CharityImpactReportsPage() {
       </div>
       <div className="reports-upload-panel">
         <div className="reports-upload-copy"><h3>Choose your report.</h3><p>Upload a PDF up to 50 MB and 100 pages, or find a publicly available report. Confirm the document and your permission to process it before starting.</p></div>
-        <div><p>Open your digital assessment to explore scores, source references and practical recommendations. Return to your saved reports at any time.</p><a className="gateway-action" href={impactDirectorLink("/review")}>Review my report for free <Arrow/></a></div>
+        <div><p>Get your free snapshot first. Compare the depth, scope and current suggested price of paid reviews in the same private workspace.</p><a className="gateway-action" href={impactDirectorLink("/review")}>Review my report for free <Arrow/></a></div>
       </div>
       <p className="reports-free-note">The review assesses evidence in your report. It does not independently verify impact or certify SORP compliance.</p>
       <p>Looking for a review you started in SORP 2026? <Link href="/charity-impact-reports/review/">Open your earlier SORP reviews</Link>.</p>

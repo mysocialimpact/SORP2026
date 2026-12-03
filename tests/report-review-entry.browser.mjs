@@ -20,7 +20,7 @@ try {
     }
     const legacy = page.getByRole("link", { name: "Open your earlier SORP reviews" });
     assert.equal(await legacy.getAttribute("href"), "/charity-impact-reports/review/");
-    const section = page.getByRole("region", { name: "What you get: Three digital reviews." });
+    const section = page.getByRole("region", { name: "One report. Three perspectives." });
     const cards = section.locator(".reports-perspective");
     assert.equal(await cards.count(), 3);
     for (const [index, name] of [
