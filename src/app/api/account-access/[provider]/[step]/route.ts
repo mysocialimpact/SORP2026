@@ -37,10 +37,24 @@ export async function POST(request: NextRequest, context: Context) {
   let next = "/dashboard/";
   try {
     const form = await request.formData();
+    if (provider === "google" && (step === "choose" || step === "callback") && request.headers.get("origin") !== publicOrigin)
+      return new Response(null,{status:403});
+    if (provider === "google" && step === "choose") {
+      const flow = await open(request.cookies.get(flowCookie)?.value,"flow");
+      next = safeDestination(String(flow.next),true);
+      if (flow.provider !== provider || flow.state !== form.get("state")) return failed(next);
+      const email = String(form.get("email") ?? "").trim().toLowerCase();
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return go("/login/google/?invalid=1");
+      const fresh = await startFlow(provider,next,email);
+      const response = go(fresh.location);
+      response.cookies.set(flowCookie,fresh.cookie,cookieOptions);
+      return response;
+    }
     if (step === "callback") {
       const flow = await open(request.cookies.get(flowCookie)?.value,"flow");
       next = safeDestination(String(flow.next),true);
-      const profile = await verifyCallback(provider,form,flow,request.cookies.get("g_csrf_token")?.value);
+      const profile = await verifyCallback(provider,form,flow);
+      if (provider === "google" && profile.email !== flow.email) return go("/login/google/?mismatch=1");
       const result = await exchange(profile,"lookup");
       if (!result.needsAccount) return finish(result.sessionToken,next);
       const response = go("/login/link/");

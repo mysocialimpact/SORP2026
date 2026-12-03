@@ -33,9 +33,9 @@ export async function seal(kind: string, payload: Record<string, unknown>) {
 export async function open(value: string | undefined, kind: string) {
   return (await jwtDecrypt(value || "",sealingKey(),{audience:kind, keyManagementAlgorithms:["dir"], contentEncryptionAlgorithms:["A256GCM"]})).payload;
 }
-export async function startFlow(provider: Provider, next: string | null) {
+export async function startFlow(provider: Provider, next: string | null, email?: string) {
   const nonce = randomBytes(32).toString("base64url"), state = randomBytes(32).toString("base64url");
-  const cookie = await seal("flow",{provider,nonce,state,next:safeDestination(next,true)});
+  const cookie = await seal("flow",{provider,nonce,state,email,next:safeDestination(next,true)});
   const apple = new URL("https://appleid.apple.com/auth/authorize");
   apple.search = new URLSearchParams({client_id:appleClient(),redirect_uri:callback("apple"),response_type:"code",
     response_mode:"form_post",scope:"name email",state,nonce}).toString();
@@ -48,11 +48,11 @@ async function appleSecret() {
     .setIssuer(process.env.SORP_APPLE_TEAM_ID!).setAudience("https://appleid.apple.com")
     .setSubject(appleClient()).setIssuedAt().setExpirationTime("5m").sign(key);
 }
-export async function verifyCallback(provider: Provider, form: FormData, flow: Awaited<ReturnType<typeof open>>, csrf: string | undefined) {
+export async function verifyCallback(provider: Provider, form: FormData, flow: Awaited<ReturnType<typeof open>>) {
   if (!available(provider) || flow.provider !== provider || !flow.nonce) throw new Error("Expired sign-in.");
   let token = form.get("credential");
   if (provider === "google") {
-    if (!csrf || csrf !== form.get("g_csrf_token")) throw new Error("Invalid Google response.");
+    if (!flow.email || !flow.state || flow.state !== form.get("state")) throw new Error("Invalid Google response.");
   } else {
     if (form.get("state") !== flow.state || typeof form.get("code") !== "string") throw new Error("Invalid Apple response.");
     const response = await fetch("https://appleid.apple.com/auth/token",{method:"POST",cache:"no-store",signal:AbortSignal.timeout(10000),
