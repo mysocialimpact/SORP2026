@@ -1,11 +1,12 @@
 "use client";
+import { SignInMethods, type ProviderAvailability } from "./sign-in-methods";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { safeDestination } from "@/lib/onboarding/state";
 import { currentAccountDestination, invitationTokenFromDestination, registrationHref, rememberAccountReturn } from "@/lib/account-navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
-export function AccountPortal({ returnTo, embedded = false }: { returnTo?: string; embedded?: boolean } = {}) {
+export function AccountPortal({ returnTo, embedded = false, providers }: { returnTo?: string; embedded?: boolean; providers: ProviderAvailability }) {
   const params = useSearchParams();
   const router = useRouter();
   const destination = useMemo(() => safeDestination(returnTo ?? params.get("return") ?? params.get("next"), true), [params, returnTo]);
@@ -62,13 +63,14 @@ export function AccountPortal({ returnTo, embedded = false }: { returnTo?: strin
       <button type="button" role="tab" aria-selected="true">Log in</button>
       <button type="button" role="tab" aria-selected="false" onClick={() => router.push(registrationHref(embedded ? currentAccountDestination(destination) : destination))}>Create account</button>
     </div>
-    {checking ? <p className="account-checking" role="status">Checking your account…</p> : <form onSubmit={submit}>
+    {params.has("provider_error") && <p role="alert">Provider sign-in did not finish. Try again or continue with email.</p>}
+    {checking ? <p className="account-checking" role="status">Checking your account…</p> : <SignInMethods next={destination} providers={providers}><form onSubmit={submit}>
       <label>Email address<input required type="email" maxLength={254} autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
       <label>Password<input required type="password" maxLength={200} autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} /></label>
       {error && <div className="account-error" role="alert"><strong>We couldn’t sign you in yet.</strong><span>{error}</span></div>}
       <Link className="account-forgot" href={`/forgot-password/?return=${encodeURIComponent(destination)}`} onClick={() => rememberAccountReturn(destination)}>Forgotten your password?</Link>
       <button className="gateway-action account-submit" disabled={busy} type="submit">{busy ? "Please wait…" : "Log in to SORP2026 →"}</button>
-    </form>}
-    <p className="account-note">{embedded ? "One account for your SORP2026 tools. You’ll return straight to this assessment." : "One account for your SORP2026 tools. If you previously used Social Impact Excellence, contact support before creating a new account so your saved work can be checked. Google sign-in is currently unavailable."}</p>
+    </form></SignInMethods>}
+    <p className="account-note">{embedded ? "One account for your SORP2026 tools. You’ll return straight to this assessment." : "One account for your SORP2026 tools. If you previously used Social Impact Excellence, contact support before creating a new account so your saved work can be checked."}</p>
   </div>;
 }

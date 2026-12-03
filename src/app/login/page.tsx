@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { safeDestination } from "@/lib/onboarding/state";
 import { Suspense } from "react";
+import { available } from "@/lib/sorp-auth/social";
 import { AccountPortal } from "@/components/account-portal";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false, follow: false } };
@@ -17,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h1>Your work.<br/><span>Ready when you are.</span></h1>
         <p>Continue your SORP readiness review and find every product in one clear place.</p>
       </div>
-      <Suspense fallback={<p>Opening account…</p>}><AccountPortal /></Suspense>
+      <Suspense fallback={<p>Opening account…</p>}><AccountPortal providers={{google:available("google"),apple:available("apple")}} /></Suspense>
     </section>
   </main>;
 }

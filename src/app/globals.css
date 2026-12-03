@@ -1,3 +1,7 @@
+.sign-in-methods { display:grid; gap:.65rem; margin:1rem 0; }
+.sign-in-methods .sign-in-option { display:block; width:100%; padding:.8rem 1rem; border:1px solid #b9b3aa; border-radius:5px; color:#29262a; background:#fff; font:inherit; font-weight:650; text-align:center; text-decoration:none; cursor:pointer; }
+.sign-in-methods button:disabled { color:#655f67; background:#f4f2ee; cursor:default; }
+.sign-in-methods details>form { margin-top:.8rem; }
 :root {
   --ivory: #f7f7ef;
   --white: #ffffff;

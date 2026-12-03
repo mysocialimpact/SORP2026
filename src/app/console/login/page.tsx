@@ -22,7 +22,7 @@ export default function Login() {
         <span className="rc-tag">Private · Marcus only</span>
         <h2>Welcome to the research console.</h2>
         <p>
-          Use your existing SORP2026 email and password. Only the authorised
+          Use your existing SORP2026 account. Only the authorised
           account can open research and reports.
         </p>
         {configured ? (
@@ -35,7 +35,6 @@ export default function Login() {
             service must be connected before the console can open.
           </p>
         )}
-        <small>ChatGPT sign-in is not configured for this website.</small>
       </div>
     </main>
   );
