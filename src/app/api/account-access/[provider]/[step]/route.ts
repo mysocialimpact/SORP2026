@@ -1,3 +1,4 @@
+import { mailboxCookie, mailboxReceipt } from "@/lib/impact-review/mid/review-bridge";
 import { NextRequest, NextResponse } from "next/server";
 import { invitationTokenFromDestination } from "@/lib/account-navigation";
 import { safeDestination } from "@/lib/onboarding/state";
@@ -8,10 +9,12 @@ function go(path: string) {
   response.headers.set("Cache-Control","private, no-store");
   return response;
 }
-function finish(token: string | undefined, next: string) {
+function finish(token: string | undefined, next: string, verifiedEmail: string) {
   if (!token || !/^[a-f0-9]{64}$/.test(token)) throw new Error("No session.");
   const response = go(safeDestination(next,true));
   response.cookies.set("msi_sorp_session",token,{...cookieOptions,sameSite:"lax",maxAge:30*86400});
+  const receipt = mailboxReceipt(token,verifiedEmail);
+  if (receipt) response.cookies.set(mailboxCookie,receipt,{...cookieOptions,path:"/api/charity-impact-workspace",sameSite:"strict",maxAge:30*86400});
   for (const key of [pendingCookie,flowCookie]) response.cookies.set(key,"",{...cookieOptions,maxAge:0});
   return response;
 }
@@ -56,7 +59,7 @@ export async function POST(request: NextRequest, context: Context) {
       const profile = await verifyCallback(provider,form,flow);
       if (provider === "google" && profile.email !== flow.email) return go("/login/google/?mismatch=1");
       const result = await exchange(profile,"lookup");
-      if (!result.needsAccount) return finish(result.sessionToken,next);
+      if (!result.needsAccount) return finish(result.sessionToken,next,profile.email);
       const response = go("/login/link/");
       response.cookies.set(flowCookie,"",{...cookieOptions,maxAge:0});
       response.cookies.set(pendingCookie,await seal("link",{profile,next,requireLink:result.requireLink}),{...cookieOptions,sameSite:"lax"});
@@ -73,6 +76,6 @@ export async function POST(request: NextRequest, context: Context) {
     const invitation = invitationTokenFromDestination(target.pathname === "/get-started/" ? safeDestination(target.searchParams.get("next")) : next);
     const result = await exchange(profile,mode,request.cookies.get("msi_sorp_session")?.value,invitation);
     if (result.needsAccount) return go("/login/link/");
-    return finish(result.sessionToken,next);
+    return finish(result.sessionToken,next,profile.email);
   } catch { return failed(next); }
 }

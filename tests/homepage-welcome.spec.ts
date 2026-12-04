@@ -124,7 +124,7 @@ test("pricing is free-first, honest about planned plans and leads directly into 
   await expect(plans.nth(1)).toContainText("Planned");
   await expect(plans.nth(2)).toContainText("Planned");
   await plans.first().locator("summary").click();
-  await expect(plans.first().locator("details")).toContainText("three digital reviews");
+  await expect(plans.first().locator("details")).toContainText("one free impact report snapshot");
   await expect(plans.locator("details[open]")).toHaveCount(1);
   await expect(pricing.getByRole("link", {name:"See full pricing and support options →"})).toHaveAttribute("href","/pricing/");
   await expect(pricing.getByRole("link", { name: /£100/ })).toHaveAttribute("href", /session=60/);

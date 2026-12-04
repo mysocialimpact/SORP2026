@@ -17,7 +17,7 @@ test("pricing is discoverable and distinguishes free tools, future software, hum
   await expect(main.locator("#free").getByRole("listitem")).toHaveCount(5);
   await expect(main.locator("#free")).toContainText("No card needed");
   await expect(main.locator("#free")).toContainText("Ask 3 free questions");
-  await expect(main.locator("#free")).toContainText("Get 3 digital reviews from 1 report");
+  await expect(main.locator("#free")).toContainText("Choose one free report snapshot");
   await expect(main.locator("#plans").getByRole("heading",{name:"Bespoke software"})).toBeVisible();
   await expect(main.locator("#plans")).toContainText("not on sale");
   await expect(main.locator("#support").getByRole("listitem")).toHaveCount(3);

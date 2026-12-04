@@ -8,16 +8,25 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.goto(base + "/charity-impact-reports/");
     await page.getByRole("heading", { name: "Review your charity’s impact report." }).waitFor();
-    for (const [label, path] of [
-      ["Start my free review", "/review"],
-      ["My saved reports", "/reviews"],
-      ["Review my report for free", "/review"],
-      ["View current services and pricing", "/pricing"],
-      ["Manage research participation", "/account/research"],
-    ]) {
-      const link = page.getByRole("link", { name: label });
-      assert.equal(await link.getAttribute("href"), "https://www.myimpactdirector.com" + path + "?from=sorp2026");
+    const origin = new URL(base).origin;
+    for (const href of await page.locator("a[href]").evaluateAll(links => links.map(a => a.href))) {
+      assert.doesNotMatch(new URL(href).hostname, /(^|\.)myimpactdirector\.com$/i);
     }
+    const start = page.getByRole("link", { name: "Start my free review" });
+    await start.click();
+    assert.equal(page.url(), origin + "/charity-impact-reports/#submit-a-report");
+    await page.getByRole("link", { name: "Sign in to review my report" }).click();
+    await page.waitForURL(url => url.pathname === "/login/");
+    const signIn = new URL(page.url());
+    assert.equal(signIn.origin, origin);
+    assert.equal(signIn.pathname, "/login/");
+    assert.equal(signIn.searchParams.get("return"), "/charity-impact-reports/#submit-a-report");
+    await page.goto(base + "/charity-impact-reports/");
+    await page.getByRole("link", { name: "My saved reports", exact: true }).click();
+    await page.waitForURL(url => url.pathname === "/login/");
+    assert.equal(new URL(page.url()).origin, origin);
+    assert.equal(new URL(page.url()).searchParams.get("return"), "/charity-impact-reports/workspace/");
+    await page.goto(base + "/charity-impact-reports/");
     const legacy = page.getByRole("link", { name: "Open your earlier SORP reviews" });
     assert.equal(await legacy.getAttribute("href"), "/charity-impact-reports/review/");
     const section = page.getByRole("region", { name: "One report. Three perspectives." });
@@ -39,7 +48,7 @@ try {
         assert.equal(src.searchParams.get("url") ?? src.pathname, "/assets/impact-design-review-transparent.png");
       }
     }
-    const headline = section.getByRole("heading", { level: 2 });
+    const headline = section.getByRole("heading", { level: 2, name: "One report. Three perspectives." });
     assert.ok(await headline.evaluate(h => {
       const first = document.createRange();
       first.selectNodeContents(h.firstChild);

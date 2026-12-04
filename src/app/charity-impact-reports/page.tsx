@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { impactDirectorLink } from "@/lib/impact-director-links";
+import { SorpImpactIntake } from "@/components/sorp-impact-intake";
 import { FolderHero } from "@/components/folder-hero";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,10 +22,10 @@ export default function CharityImpactReportsPage() {
           <h1>Review your charity’s <span>impact report.</span></h1>
           <p className="reports-hero-lead">Choose one free snapshot of your charity’s report. Test the evidence behind your claims or explore how you report on impact. Upgrade to assess the same report across all three perspectives, including design.</p>
           <div className="reports-hero-actions">
-            <a className="gateway-action" href={impactDirectorLink("/review")}>Start my free review <Arrow/></a>
-            <a className="reports-login-link" href={impactDirectorLink("/reviews")}>My saved reports</a>
+            <a className="gateway-action" href="#submit-a-report">Start my free review <Arrow/></a>
+            <Link className="reports-login-link" href="/charity-impact-reports/workspace/">My saved reports</Link>
           </div>
-          <p className="reports-hero-registration">Powered by My Impact Director. Sign in or create your free account in the review workspace.</p>
+          <p className="reports-hero-registration">Sign in with your SORP 2026 account to keep your report and results private.</p>
         </div>
         <div className="reports-hero-preview" aria-label="Report assessment perspectives">
           <p className="gateway-kicker">Your impact report</p><strong>One free perspective.<br/>Three when you upgrade.</strong>
@@ -83,10 +83,7 @@ export default function CharityImpactReportsPage() {
           </div>
         </article>
       </div>
-      <div className="reports-upload-panel">
-        <div className="reports-upload-copy"><h3>Choose your report.</h3><p>Upload a PDF up to 50 MB and 100 pages, or find a publicly available report. Confirm the document and your permission to process it before starting.</p></div>
-        <div><p>Get your free snapshot first. Compare the depth, scope and current suggested price of paid reviews in the same private workspace.</p><a className="gateway-action" href={impactDirectorLink("/review")}>Review my report for free <Arrow/></a></div>
-      </div>
+      <SorpImpactIntake />
       <p className="reports-free-note">The review assesses evidence in your report. It does not independently verify impact or certify SORP compliance.</p>
       <p>Looking for a review you started in SORP 2026? <Link href="/charity-impact-reports/review/">Open your earlier SORP reviews</Link>.</p>
     </section>
@@ -95,15 +92,15 @@ export default function CharityImpactReportsPage() {
       <div className="gateway-width">
         <header className="reports-section-head"><p className="gateway-kicker">AI gets you started. People take you further.</p><h2 id="reports-support-title">Expert help.<br/><span>When you need it.</span></h2><p>Talk to My Social Impact about your results, your next report or bringing an existing report to life online.</p></header>
         <div className="reports-services">
-          <article><h3>Expert report review</h3><p>Discuss the evidence behind your claims and agree practical priorities with an experienced reviewer.</p><a href={impactDirectorLink("/services/expert-review")}>Explore an expert review <Arrow/></a></article>
-          <article><h3>Create an impact report</h3><p>Get professional help to gather evidence, write and publish your next charity impact report.</p><a href={impactDirectorLink("/services/preparation")}>Explore report preparation <Arrow/></a></article>
-          <article><h3>Digitise your report</h3><p>Turn an agreed part of your PDF into a digital experience for your readers.</p><a href={impactDirectorLink("/services/digitisation")}>Explore digital reports <Arrow/></a></article>
+          <article><h3>Expert report review</h3><p>Discuss the evidence behind your claims and agree practical priorities with an experienced reviewer.</p><Link href="/contact/">Ask about an expert review <Arrow/></Link></article>
+          <article><h3>Create an impact report</h3><p>Get professional help to gather evidence, write and publish your next charity impact report.</p><Link href="/contact/">Ask about report preparation <Arrow/></Link></article>
+          <article><h3>Digitise your report</h3><p>Turn an agreed part of your PDF into a digital experience for your readers.</p><Link href="/contact/">Ask about digital reports <Arrow/></Link></article>
         </div>
-        <p className="reports-support-note"><a href={impactDirectorLink("/pricing")}>View current services and pricing →</a></p>
+        <p className="reports-support-note"><Link href="/pricing/">View current services and pricing →</Link></p>
       </div>
     </section>
 
-    <section className="reports-audiences gateway-width" aria-label="Optional research"><article><h2>Contribute to research</h2><p>Your report stays private. After your review, you can choose whether anonymised insights contribute to cross-sector research.</p><a href={impactDirectorLink("/account/research")}>Manage research participation</a></article><article><h2>SDG 17 · Partnerships for the Goals</h2><p>My Impact Director explores how shared evidence can strengthen collaboration. Its impact page explains what is measured and how.</p><a href={impactDirectorLink("/impact#partnerships")}>Explore the research and measures</a></article></section>
+    <section className="reports-audiences gateway-width" aria-label="Optional research"><article><h2>Contribute to research</h2><p>Your report stays private. After your review, you can choose whether anonymised insights contribute to cross-sector research.</p><Link href="/charity-impact-reports/workspace/#research">Manage research participation</Link></article><article><h2>SDG 17 · Partnerships for the Goals</h2><p>Learn how charities can participate in cross-sector research and what the research measures.</p><Link href="/contact/">Ask about the research</Link></article></section>
     <div className="reports-official gateway-width"><p>SORP provides the reporting framework. An impact report helps tell the fuller story.</p><a href="https://www.charitysorp.org/download-a-full-sorp" target="_blank" rel="noreferrer">Read the official Charities SORP <Arrow diagonal/></a></div>
     <nav className="product-next gateway-width" aria-label="Next product"><span>Next section</span><Link href="/social-impact-excellence/">Social Impact Excellence <Arrow/></Link></nav>
   </main>;
