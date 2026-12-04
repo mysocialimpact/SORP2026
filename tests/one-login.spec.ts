@@ -16,17 +16,13 @@ async function login(page: Page) {
 }
 
 async function register(page: Page) {
-  await page.getByRole("button", { name: /Fill in the form yourself/ }).click();
-  for (const [name, value] of Object.entries({ name: "Synthetic Account", email: account.email, role: "Trustee", organisation: "Synthetic Organisation" })) {
-    await page.locator(`.onboarding-profile:visible input[name=${name}]`).fill(value);
-  }
-  await page.getByLabel("Charity name or registration number").fill("Synthetic Test Charity");
-  await page.getByRole("button", { name: "Find →", exact: true }).click();
-  await page.getByRole("button", { name: /Yes, this is the charity/ }).click();
-  await page.locator(".profile-next button").click();
-  await page.getByLabel("Choose a password").fill(account.password);
-  await page.getByLabel("Confirm your password").fill(account.password);
-  await page.locator("dialog").getByRole("button", { name: /Create my account/ }).click();
+  const portal = page.locator(".account-portal");
+  await portal.getByText("Continue with email", { exact: true }).click();
+  await portal.getByLabel("Full name").fill("Synthetic Account");
+  await portal.getByLabel("Email address").fill(account.email);
+  await portal.getByLabel("Choose a password").fill(account.password);
+  await portal.getByRole("button", { name: /Create my SORP account/ }).click();
+  await page.getByRole("link", { name: /Skip for now/ }).click();
 }
 
 test.describe("One login rule with the existing isolated preview account service", () => {

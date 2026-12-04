@@ -1,6 +1,6 @@
 import { mailboxCookie, mailboxReceipt } from "@/lib/impact-review/mid/review-bridge";
 import { NextRequest, NextResponse } from "next/server";
-import { invitationTokenFromDestination } from "@/lib/account-navigation";
+import { invitationTokenFromDestination, registrationHref } from "@/lib/account-navigation";
 import { safeDestination } from "@/lib/onboarding/state";
 import { available, cookieOptions, exchange, flowCookie, open, pendingCookie, publicOrigin, seal, startFlow, verifyCallback, type Profile } from "@/lib/sorp-auth/social";
 type Context = { params: Promise<{ provider: string; step: string }> };
@@ -76,6 +76,7 @@ export async function POST(request: NextRequest, context: Context) {
     const invitation = invitationTokenFromDestination(target.pathname === "/get-started/" ? safeDestination(target.searchParams.get("next")) : next);
     const result = await exchange(profile,mode,request.cookies.get("msi_sorp_session")?.value,invitation);
     if (result.needsAccount) return go("/login/link/");
-    return finish(result.sessionToken,next,profile.email);
+    const destination = mode === "create" && target.pathname !== "/get-started/" ? registrationHref(next) : next;
+    return finish(result.sessionToken,destination,profile.email);
   } catch { return failed(next); }
 }

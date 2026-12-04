@@ -1,8 +1,11 @@
 import "server-only";
+import { platformIdentity } from "@/lib/platform/identity";
+import { AccessError } from "@/lib/access-error";
 import { interpretWithModel, MODEL_RESERVATION_USD } from "./model";
 import { randomBytes } from "node:crypto";
 import { query, transaction } from "@/lib/console/db";
 import {
+  applyFacts,
   initialConversation,
   type Conversation,
   type Extraction,
@@ -41,12 +44,22 @@ export function sameOrigin(request: Request) {
 export async function getSession(
   request: Request,
 ): Promise<Session | undefined> {
+  if (!sessionId(request)) return undefined;
   const session = (
     await query<Session>(
       "SELECT * FROM research_console.onboarding_sessions WHERE id=$1 AND expires_at>now()",
       [sessionId(request)],
     )
   )[0];
+  if (session?.account_id) {
+    try {
+      const owner = await platformIdentity(request.headers.get("cookie") || "");
+      if (owner.account.id !== session.account_id) return undefined;
+    } catch (error) {
+      if (error instanceof AccessError && [401, 403].includes(error.status)) return undefined;
+      throw error;
+    }
+  }
   if (session) {
     session.state = normaliseConversation(session.state, session.selected);
     // Existing drafts predate the bounded dialogue window. Reuse their own
@@ -102,7 +115,12 @@ export class StaleConversation extends Error {
     );
   }
 }
-export async function createSession(attribution: Record<string, string>) {
+type DraftOwner = {id: string; name: string; email: string};
+export function initialDraft(owner?: DraftOwner) {
+  return owner ? applyFacts(initialConversation(), {name: owner.name, email: owner.email}, "form") : initialConversation();
+}
+export async function createSession(attribution: Record<string, string>, owner?: DraftOwner) {
+  const state = initialDraft(owner);
   const id = randomBytes(32).toString("hex");
   await transaction(async (c) => {
     await c.query(
@@ -116,8 +134,8 @@ export async function createSession(attribution: Record<string, string>) {
         "Introductions are busy. Please use the form or try again later.",
       );
     await c.query(
-      "INSERT INTO research_console.onboarding_sessions(id,state,attribution) VALUES($1,$2,$3)",
-      [id, JSON.stringify(initialConversation()), JSON.stringify(attribution)],
+      "INSERT INTO research_console.onboarding_sessions(id,state,attribution,account_id) VALUES($1,$2,$3,$4)",
+      [id, JSON.stringify(state), JSON.stringify(attribution), owner?.id || null],
     );
     await c.query(
       "DELETE FROM research_console.onboarding_sessions WHERE expires_at<now()",

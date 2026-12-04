@@ -21,6 +21,7 @@ import {
   sameOrigin,
   getSession,
   createSession,
+  initialDraft,
   claimRequest,
   claimOperation,
   attributionFrom,
@@ -172,16 +173,21 @@ export async function POST(
     if (!body || typeof body !== "object" || Array.isArray(body))
       return json({ error: "Invalid request." }, 400);
     if (action === "start") {
+      const owner = body.accountFirst === true ? (await protectPlatformRequest(request)).account : undefined;
+      if (owner) {
+        const [saved] = await query("SELECT 1 FROM research_console.onboarding_profiles WHERE account_id=$1 AND charity_identity IS NOT NULL", [owner.id]);
+        if (saved) return json({ introductionComplete: true });
+      }
       const existing = await getSession(request);
-      if (existing)
+      if (existing && (!owner || existing.account_id === owner.id))
         return json({
           state: existing.state,
           messages: existing.messages,
           selected: existing.selected,
           conversationAvailable: conversationConfigured(),
         });
-      const id = await createSession(attributionFrom(body.attribution));
-      const response = json({ available: true, conversationAvailable: conversationConfigured() });
+      const id = await createSession(attributionFrom(body.attribution), owner);
+      const response = json({ available: true, state: initialDraft(owner), conversationAvailable: conversationConfigured() });
       response.headers.append(
         "set-cookie",
         `${sessionCookie}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400${request.headers.get("x-forwarded-proto") === "https" || new URL(request.url).protocol === "https:" ? "; Secure" : ""}`,
@@ -445,7 +451,7 @@ export async function POST(
       const identity = await protectPlatformRequest(request);
       // Browser facts never select an account. Only the verified existing session does.
       const facts = mergeFacts(session.state.facts, cleanFacts(body.fields));
-      facts.name = identity.account.name;
+      facts.name = facts.name || identity.account.name;
       facts.email = identity.account.email;
       const charity = session.state.charity.confirmed
         ? charityIdentity(session.state.charity.confirmed)
@@ -465,7 +471,7 @@ export async function POST(
         )
           throw new Error("This introduction belongs to another account.");
         await c.query(
-          `INSERT INTO research_console.onboarding_profiles(account_id,facts,messages,charity_identity,attribution) VALUES($1,$2,$3,$4,$5) ON CONFLICT(account_id) DO UPDATE SET facts=research_console.onboarding_profiles.facts || EXCLUDED.facts,messages=EXCLUDED.messages WHERE $6::boolean`,
+          `INSERT INTO research_console.onboarding_profiles(account_id,facts,messages,charity_identity,attribution) VALUES($1,$2,$3,$4,$5) ON CONFLICT(account_id) DO UPDATE SET facts=research_console.onboarding_profiles.facts || EXCLUDED.facts,messages=EXCLUDED.messages,charity_identity=COALESCE(EXCLUDED.charity_identity,research_console.onboarding_profiles.charity_identity) WHERE $6::boolean`,
           [
             identity.account.id,
             JSON.stringify({
