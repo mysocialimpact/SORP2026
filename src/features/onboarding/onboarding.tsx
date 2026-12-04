@@ -1,8 +1,6 @@
 "use client";
-import { SignInMethods, type ProviderAvailability } from "@/components/sign-in-methods";
 import Link from "next/link";
 import { Arrow } from "@/components/ui";
-import { invitationTokenFromDestination } from "@/lib/account-navigation";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { VoiceInput, type VoiceState } from "./voice-input";
@@ -72,9 +70,8 @@ function publicLink(value: string) {
     return "";
   }
 }
-export function Onboarding({ previewEmailSandbox = false, providers }: { previewEmailSandbox?: boolean; providers:ProviderAvailability }) {
+export function Onboarding() {
   const audience = useSyncExternalStore(subscribeAudience, readAudience, serverAudience);
-  const [previewVerificationUrl, setPreviewVerificationUrl] = useState("");
   const params = useSearchParams(),
     destination = safeDestination(params.get("next") || params.get("return") || "/are-you-sorp-ready/review/?entry=intro");
   const [state, setState] = useState<Conversation>(initialConversation),
@@ -94,13 +91,7 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
     [voice, setVoice] = useState<VoiceState>("ready");
   const [query, setQuery] = useState(""),
     [searched, setSearched] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false),
-    [password, setPassword] = useState(""),
-    [confirmPassword, setConfirmPassword] = useState(""),
-    [verification, setVerification] = useState(false),
-    [accountCreated, setAccountCreated] = useState(false);
-  const [accountError, setAccountError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
   const [discovery, setDiscovery] = useState<"idle" | "searching" | "confirming" | "confirmed">("idle");
   function showOptionalDetails() {
     setProfileOpen(true);
@@ -108,23 +99,20 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
     requestAnimationFrame(() => document.getElementById("onboarding-optional")?.scrollIntoView({ behavior: "auto", block: "start" }));
   }
   useEffect(() => {
-    if (!accountCreated || accountOpen) return;
+    if (!profileSaved) return;
     const success = document.getElementById("onboarding-success");
     success?.scrollIntoView({ behavior: "auto", block: "center" });
     success?.focus({ preventScroll: true });
-  }, [accountCreated, accountOpen]);
+  }, [profileSaved]);
   const [editVersion, setEditVersion] = useState(0),
     [editingComplete, setEditingComplete] = useState(false);
   const draftRef = useRef<HTMLTextAreaElement>(null),
-    dialogRef = useRef<HTMLDialogElement>(null),
     dirty = useRef<Partial<Record<EditableKey, string>>>({}),
     currentState = useRef(state),
     saving = useRef<Promise<void> | null>(null),
-    interacted = useRef(false),
     started = useRef(false),
     lock = useRef(false);
-  const threadRef = useRef<HTMLDivElement>(null),
-    attributionRef = useRef<Record<string, string>>({});
+  const threadRef = useRef<HTMLDivElement>(null);
   const selected = state.charity.confirmed,
     candidates = state.charity.candidates;
   const objective = nextObjective(state),
@@ -140,7 +128,7 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
     : destination.startsWith("/are-you-sorp-ready")
       ? "Are You SORP Ready?"
       : destination.startsWith("/charity-impact-reports")
-        ? "Charity Impact Reporting"
+        ? "Charity Impact Reports"
         : destination.startsWith("/social-impact-excellence")
           ? "Social Impact Excellence"
           : destination.startsWith("/my-impact-director")
@@ -152,10 +140,6 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
     });
     return () => cancelAnimationFrame(frame);
   }, [mode, state.turns, history.length, state.charity.confirmed, candidates.length]);
-  useEffect(() => {
-    if (accountOpen) dialogRef.current?.showModal();
-    else dialogRef.current?.close();
-  }, [accountOpen]);
   useEffect(() => {
     if (!changed.length) return;
     const timer = setTimeout(() => setChanged([]), 2200);
@@ -213,7 +197,7 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
         for (const key of editableKeys)
           if (dirty.current[key] === fields[key]) delete dirty.current[key];
         accept(data);
-        if (accountCreated) await post("complete", { fields: currentState.current.facts });
+        if (profileSaved) await post("complete", { fields: currentState.current.facts });
       } catch (e) {
         recover(e);
         throw e;
@@ -251,9 +235,9 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
       if (document.referrer)
         attribution.referrer = new URL(document.referrer).origin;
     } catch {}
-    attributionRef.current = attribution;
     try {
-      const data = await post("start", { attribution });
+      const data = await post("start", { attribution, accountFirst: true });
+      if (data.introductionComplete) { window.location.replace(destination); return; }
       setService(true);
       setConversationAvailability(data.conversationAvailable === true ? "available" : "unavailable");
       if (data.state) {
@@ -270,7 +254,6 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
   }
   function chooseMode(next: "conversation" | "form") {
     if (next === "conversation" && conversationAvailability !== "available") return;
-    interacted.current = true;
     setMode(next);
     setBegun(true);
     requestAnimationFrame(() => {
@@ -365,7 +348,7 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
           setMode("form");
           setNotice("Let’s carry on with the essentials for now. Your details are here, ready to check and edit.");
         } else setNotice(data.notice || "");
-        if (accountCreated) await post("complete", { fields: currentState.current.facts });
+        if (profileSaved) await post("complete", { fields: currentState.current.facts });
         if (data.lookup) {
           setQuery(data.lookup);
           // Search is an explicit, separate action: no registry wait blocks the reply.
@@ -462,132 +445,20 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
     } catch (error) { recover(error); }
     finally { lock.current = false; setBusy(false); }
   }
-  async function createAccount(event: FormEvent) {
-    event.preventDefault();
-    if (lock.current) return;
-    if (!canCreateAccount(currentState.current) || !readAudience()) {
-      setAccountError("Add your details, choose your connection to the charity and confirm its official record first.");
-      return;
-    }
-    if (password !== confirmPassword) {
-      setAccountError("Those passwords do not match.");
-      return;
-    }
+  async function saveProfile() {
+    if (lock.current || !accountReady) return;
     lock.current = true;
     setBusy(true);
-    setAccountError("");
     try {
       await persistEdits();
-      const response = await fetch("/api/readiness-account/", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          action: "signup",
-          invitationToken: invitationTokenFromDestination(destination),
-          name: currentState.current.facts.name.trim(),
-          email: currentState.current.facts.email.trim().toLowerCase(),
-          position: currentState.current.facts.role.trim(),
-          organisation: currentState.current.facts.organisation.trim(),
-          password,
-          progress: {
-            sessionId: crypto.randomUUID(),
-            step: "scope",
-            onboarding: {
-              audience: readAudience(),
-              facts: currentState.current.facts,
-              professionalContext: {
-                relationships: currentState.current.professional,
-                corrections: currentState.current.corrections,
-                knowledge: currentState.current.knowledge,
-              },
-              selected,
-              completedAt: new Date().toISOString(),
-              messages: history,
-              attribution: attributionRef.current,
-            },
-          },
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          data.error || "Your account could not be created. Please try again.",
-        );
-      setPassword("");
-      setConfirmPassword("");
-      if (data.verificationRequired) {
-        if (previewEmailSandbox) {
-          const inbox = await post("preview-inbox", {});
-          if (typeof inbox.link === "string") setPreviewVerificationUrl(inbox.link);
-        }
-        setVerification(true);
-        return;
-      }
-      setAccountCreated(true);
-      if (service) {
-        try {
-          await post("complete", { fields: currentState.current.facts });
-        } catch {
-          setAccountError(
-            "Your account was created, but your introduction could not be linked yet. Retry saving, or continue to your product.",
-          );
-          return;
-        }
-      }
-      setAccountOpen(false);
-    } catch (e) {
-      setAccountError(e instanceof Error ? e.message : "Please try again.");
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
+      await post("complete", { fields: currentState.current.facts });
+      setProfileSaved(true);
+    } catch (error) { recover(error); }
+    finally { lock.current = false; setBusy(false); }
   }
   useEffect(() => {
-    const controller = new AbortController();
-    void fetch("/api/readiness-account/", {
-      cache: "no-store",
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
-    })
-      .then(async (response) => {
-        const account = await response.json();
-        if (controller.signal.aborted) return;
-        if (!response.ok || !account.signedIn) {
-          const response = await fetch("/api/onboarding/session/", {
-            cache: "no-store",
-            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
-          });
-          const saved = await response.json();
-          if (
-            !controller.signal.aborted &&
-            !interacted.current &&
-            response.ok &&
-            saved.state &&
-            (saved.state.turns ||
-              Object.values(saved.state.facts).some(
-                (v) => typeof v === "string" && v && v !== "unknown",
-              ))
-          ) {
-            accept(saved);
-            started.current = true;
-            setService(true);
-            setConversationAvailability(saved.conversationAvailable === true ? "available" : "unavailable");
-            setMode(saved.conversationAvailable === true ? "conversation" : "form");
-            setBegun(true);
-            setBusy(false);
-          } else if (!controller.signal.aborted) {
-            void start();
-          }
-          return;
-        }
-        // Resume a verified registration in the same browser without forcing an existing user to repeat onboarding.
-        await post("complete", { fields: {} }).catch(() => undefined);
-        if (!controller.signal.aborted) window.location.replace(destination);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) void start();
-      });
-    return () => controller.abort();
-    // Load once per destination. accept reads refs, not a captured state snapshot.
+    const task = window.setTimeout(() => { void start(); }, 0);
+    return () => window.clearTimeout(task);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destination]);
   const firstQuestion = "Let’s get you started! What’s your name, email address and the charity you’d like to explore?";
@@ -704,12 +575,12 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
         <header className="onboarding-heading">
           <div className="onboarding-welcome-title">
             <p className="onboarding-beta-label">Free public beta</p>
-            <h1>Let’s Get <br />Started<span>.</span></h1>
+            <h1>Tell us about <br />your charity<span>.</span></h1>
           </div>
           <div className="onboarding-welcome-copy">
-            <p className="onboarding-welcome-lead">A better understanding of your charity starts here.</p>
-            <p>Explore useful tools and fresh insights. Help your charity prepare for what’s ahead.</p>
-            <p className="onboarding-welcome-promise">One free account for one charity. Your progress is saved, ready for whenever you return.</p>
+            <p className="onboarding-welcome-lead">Your SORP account is ready.</p>
+            <p>Choose a conversation or a short form to introduce yourself and your charity.</p>
+            <Link className="onboarding-text-button" href={destination}>Skip for now and continue to {product} →</Link>
           </div>
           <svg className="onboarding-welcome-art" aria-hidden="true" viewBox="0 0 180 180" fill="none">
             <circle cx="92" cy="88" r="56" fill="#d9f19a" />
@@ -735,15 +606,13 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
               <Arrow diagonal />
             </button>
           </div>
-          <div className="onboarding-entry-note"><span>No card required.</span><p>Already registered? <Link href={`/login/?next=${encodeURIComponent(destination)}`}>Log in</Link></p></div>
         </section>
         <section id="onboarding-session" className="onboarding-session" hidden={!begun} tabIndex={-1} aria-label={mode === "conversation" ? "Your conversation and live form" : "Your essential details"}>
           <fieldset className="onboarding-audience"><legend>Your connection to the charity</legend>
             <label><input type="radio" name="beta-audience" value="charity" required checked={audience === "charity"} onChange={() => writeAudience("charity")} />I represent a charity</label>
             <label><input type="radio" name="beta-audience" value="adviser" required checked={audience === "adviser"} onChange={() => writeAudience("adviser")} />I advise a charity</label>
           </fieldset>
-          {previewEmailSandbox && <p className="onboarding-preview-notice">Preview test accounts only: use an address ending @example.invalid. Verification uses a private test inbox, not real email.</p>}
-        {accountCreated && <section id="onboarding-success" tabIndex={-1} className="onboarding-celebration" role="status"><span aria-hidden="true">✦</span><h2>Brilliant! You’re ready to go!</h2><p>We’ve found your charity and set up your SORP2026 account.</p><Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link><button type="button" className="onboarding-text-button" onClick={showOptionalDetails}>Tell us a little more (optional)</button></section>}
+        {profileSaved && <section id="onboarding-success" tabIndex={-1} className="onboarding-celebration" role="status"><span aria-hidden="true">✦</span><h2>Brilliant! You’re ready to go!</h2><p>Your charity details are saved to your SORP account.</p><Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link><button type="button" className="onboarding-text-button" onClick={showOptionalDetails}>Tell us a little more (optional)</button></section>}
         {notice && <p className="onboarding-notice" role="status">{notice}{!service && <button type="button" className="onboarding-text-button" disabled={busy} onClick={() => void start()}>Retry connection</button>}</p>}
         <div className={`onboarding-workspace mode-${mode}${profileOpen ? " profile-open" : ""}`}>
           {(mode === "conversation" || conversationAvailability === "available") && <button type="button" className="onboarding-mobile-summary" aria-expanded={profileOpen || mode === "form"} aria-controls="onboarding-profile-form"
@@ -784,7 +653,7 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
               )}
               {!completed && !["registration", "charity"].includes(objective) && <button type="button" className="onboarding-skip" disabled={busy} onClick={() => void send(undefined, true)}>Skip this question</button>}
               {accountReady && <div className="onboarding-choice">
-                {accountCreated ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="button" className="onboarding-primary" disabled={busy} onClick={() => setAccountOpen(true)}>Get started →</button>}
+                {profileSaved ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="button" className="onboarding-primary" disabled={busy} onClick={() => void saveProfile()}>Save my introduction →</button>}
                 {!completed && <button type="button" className="onboarding-text-button" disabled={busy} onClick={() => draftRef.current?.focus()}>Keep chatting ↓</button>}
                 {completed && state.turns < TOTAL_TURN_CAP && <button type="button" className="onboarding-text-button" onClick={() => setEditingComplete(true)}>Anything to add?</button>}
               </div>}
@@ -797,13 +666,13 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
             </div>
             <div className="profile-progress" role="progressbar" aria-label="Required details" aria-valuenow={count} aria-valuemin={0} aria-valuemax={4}><span style={{ width: `${count / 4 * 100}%` }} /></div>
             <div className="profile-milestones" aria-hidden="true">{[...essentialKeys, "charity", "connection"].map((key, index) => <span key={key} className={(index < 2 ? fieldComplete(key as FieldKey) : key === "charity" ? !!selected : !!audience) ? "achieved" : ""}>{index < 2 ? labels[key as FieldKey] : key === "charity" ? "Charity" : "Connection"}</span>)}</div>
-            <form id="onboarding-profile-form" onSubmit={e => { e.preventDefault(); if (accountReady) setAccountOpen(true); }}>
+            <form id="onboarding-profile-form" onSubmit={e => { e.preventDefault(); if (accountReady) void saveProfile(); }}>
               <fieldset>
                 <legend>Your details</legend>
                 <div className="profile-fields">
                   {essentialKeys.map((key, index) => <label className={`profile-field${changed.includes(key) ? " field-arrived" : ""}${state.facts[key] ? " has-value" : ""}`} key={key}>
                     <span><small>{String(index + 1).padStart(2, "0")}</small>{labels[key]}{fieldComplete(key) && <i aria-hidden="true">✓</i>}</span>
-                    <input name={key} type={key === "email" ? "email" : "text"} autoComplete={autocomplete[key]} required minLength={key === "email" ? undefined : 2}
+                    <input name={key} type={key === "email" ? "email" : "text"} readOnly={key === "email"} autoComplete={autocomplete[key]} required minLength={key === "email" ? undefined : 2}
                       aria-invalid={key === "email" && !!state.facts.email && !validEmail(state.facts.email)}
                       maxLength={fieldLimit(key)} value={state.facts[key]} placeholder={labels[key]} onChange={e => edit(key, e.target.value)} />
                   </label>)}
@@ -829,135 +698,17 @@ export function Onboarding({ previewEmailSandbox = false, providers }: { preview
                 </label>)}
               </fieldset>
               <div className="profile-next">
-                {accountCreated ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="submit" className="onboarding-primary" disabled={!accountReady || busy}>Get started <span>→</span></button>}
-                <p>{accountCreated ? "Ready when you are. Everything else is optional." : accountReady ? "Create your free account. No payment required." : "Add your name, email, connection and confirmed charity."}</p>
+                {profileSaved ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="submit" className="onboarding-primary" disabled={!accountReady || busy}>Save my introduction <span>→</span></button>}
+                <p>{profileSaved ? "Ready when you are. Everything else is optional." : accountReady ? "Save these details to your SORP account." : "Add your name, email, connection and confirmed charity."}</p>
               </div>
             </form>
             <p className="profile-destination">Next: <strong>{product}</strong></p>
           </aside>
         </div>
-        {(accountReady || accountCreated) && <aside className="onboarding-next-bar" aria-label="Your next step"><span>{accountCreated ? "Everything is saved. You’re ready to explore." : "Your essentials are ready. Make your account yours."}</span>{accountCreated ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="button" className="onboarding-primary" onClick={() => setAccountOpen(true)}>Secure my account →</button>}</aside>}
+        {(accountReady || profileSaved) && <aside className="onboarding-next-bar" aria-label="Your next step"><span>{profileSaved ? "Everything is saved. You’re ready to explore." : "Your essentials are ready. Save your introduction."}</span>{profileSaved ? <Link className="onboarding-primary" href={destination}>Continue to SORP 2026 →</Link> : <button type="button" className="onboarding-primary" onClick={() => void saveProfile()}>Save my introduction →</button>}</aside>}
         </section>
         <footer className="onboarding-footer"><span>My Social Impact × The Ideas Shed</span><span>One account. Greater impact.</span></footer>
       </div>
-      <dialog
-        ref={dialogRef}
-        aria-label="Your SORP2026 account"
-        className="onboarding-account-dialog"
-        onCancel={() => setAccountOpen(false)}
-        onClose={() => setAccountOpen(false)}
-      >
-        <button
-          className="dialog-close"
-          aria-label="Close account setup"
-          onClick={() => setAccountOpen(false)}
-        >
-          ×
-        </button>
-        {verification ? (
-          <>
-            <p className="onboarding-eyebrow">ONE LAST CHECK</p>
-            <h2>
-              {previewEmailSandbox ? "Check your test inbox," : "Check your inbox,"}
-              <br />
-              {state.facts.name.split(" ")[0]}.
-            </h2>
-            <p>
-              {previewEmailSandbox ? "A verification message is saved in the private preview inbox for " : "Follow the verification link sent to "}
-              <strong>{state.facts.email}</strong>, then sign in to continue to{" "}
-              {product}.
-            </p>
-            {previewEmailSandbox && <p>No email has been sent. This account exists only in this preview.</p>}
-            {previewVerificationUrl && <a className="onboarding-primary" href={previewVerificationUrl}>Open preview verification →</a>}
-            <Link
-              className="onboarding-primary"
-              href={`/login/?next=${encodeURIComponent(`/get-started/?next=${encodeURIComponent(destination)}`)}`}
-            >
-              Sign in after verifying →
-            </Link>
-          </>
-        ) : accountCreated ? (
-          <>
-            <h2>Your account is ready.</h2>
-            <p role="status">{accountError}</p>
-            <button
-              className="onboarding-primary"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true);
-                try {
-                  await post("complete", { fields: state.facts });
-                  window.location.assign(destination);
-                } catch {
-                  setAccountError(
-                    "Your introduction still couldn’t be linked. You can continue and choose your charity later.",
-                  );
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              Retry saving introduction
-            </button>
-            <Link href={destination}>Continue to {product} →</Link>
-          </>
-        ) : (
-          <>
-            <p className="onboarding-eyebrow">YOUR FREE SORP 2026 ACCOUNT</p>
-            <h2>
-              Make it yours,
-              <br />
-              {state.facts.name.split(" ")[0]}.
-            </h2>
-            <p>
-              Creating an account for <strong>{state.facts.email}</strong>. Your
-              next stop is {product}.
-            </p>
-            <SignInMethods next={`/get-started/?next=${encodeURIComponent(destination)}`} providers={providers}><form onSubmit={(e) => void createAccount(e)}>
-            <label>
-              Choose a password
-              <input
-                autoComplete="new-password"
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={10}
-                maxLength={200}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-            <small>At least 10 characters. Kept out of the conversation.</small><button type="button" className="onboarding-text-button" onClick={() => setShowPassword(value => !value)}>{showPassword ? "Hide password" : "Show password"}</button>
-            <label>
-              Confirm your password
-              <input
-                autoComplete="new-password"
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={10}
-                maxLength={200}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </label>
-            {accountError && (
-              <p className="onboarding-notice" role="alert">
-                {accountError}
-              </p>
-            )}
-            <button className="onboarding-primary" disabled={busy}>
-              {busy ? "Creating your account…" : "Create my account"}{" "}
-              <Arrow diagonal />
-            </button>
-            <p className="dialog-note">
-              Already registered?{" "}
-              <Link href={`/login/?next=${encodeURIComponent(destination)}`}>
-                Sign in
-              </Link>
-              . Your existing work and subscriptions stay with your account.
-            </p>
-          </form></SignInMethods></>
-        )}
-      </dialog>
     </main>
   );
 }

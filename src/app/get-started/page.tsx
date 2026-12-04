@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { SignupPanel } from "@/components/signup-panel";
+import { platformIdentity } from "@/lib/platform/identity";
+import { AccessError } from "@/lib/access-error";
 import { Suspense } from "react";
 import { available } from "@/lib/sorp-auth/social";
 import { connection } from "next/server";
@@ -14,6 +18,18 @@ export const metadata: Metadata = {
 };
 export default async function GetStartedPage() {
   await connection();
+  const cookie = (await cookies()).toString();
+  let signedIn = false;
+  if (cookie) {
+    try {
+      await platformIdentity(cookie);
+      signedIn = true;
+    } catch (error) {
+      if (!(error instanceof AccessError && error.status === 401)) {
+        return <main id="main" className="gateway-width account-page"><h1>We couldn’t check your account</h1><p>Please refresh this page to try again.</p></main>;
+      }
+    }
+  }
   return (
     <Suspense
       fallback={
@@ -23,7 +39,7 @@ export default async function GetStartedPage() {
       }
     >
       <ToolReturnFragment />
-      <Onboarding providers={{google:available("google"),apple:available("apple")}} previewEmailSandbox={previewMailEnabled()} />
+      {signedIn ? <Onboarding /> : <SignupPanel providers={{google:available("google"),apple:available("apple")}} previewEmailSandbox={previewMailEnabled()} />}
     </Suspense>
   );
 }
