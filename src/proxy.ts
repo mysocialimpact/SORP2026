@@ -24,7 +24,7 @@ export async function proxy(request: NextRequest) {
       const status = cause instanceof AccessError ? cause.status : 503;
       const destination = `${request.nextUrl.pathname}${request.nextUrl.search}`;
       if (protectedPage && status === 401) {
-        const response = NextResponse.redirect(new URL(registrationHref(destination), request.url));
+        const response = NextResponse.redirect(new URL(path.startsWith("/charity-impact-reports/") ? signInHref(destination) : registrationHref(destination), request.url));
         response.headers.set("cache-control", "private, no-store");
         return response;
       }

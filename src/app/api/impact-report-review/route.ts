@@ -30,12 +30,12 @@ export async function POST(request:Request) {
   try {
     const owner=await protectPlatformRequest(request);
     if(request.headers.get("content-type")?.startsWith("multipart/form-data")) {
-      return json({error:"Start new uploads in My Impact Director.",workspace:"https://www.myimpactdirector.com/review?from=sorp2026"},410);
+      return json({error:"Open Charity Impact Reports to start a new review.",workspace:"/charity-impact-reports/#submit-a-report"},410);
     }
     const raw=await request.text(); if(raw.length>2000) return json({error:"Request too large."},413);
     const body=JSON.parse(raw);
     if(body.action==="discover") {
-      return json({error:"Find a new report in My Impact Director.",workspace:"https://www.myimpactdirector.com/review?from=sorp2026"},410);
+      return json({error:"Open Charity Impact Reports to start a new review.",workspace:"/charity-impact-reports/#submit-a-report"},410);
     }
     if(body.action==="confirm") {await confirm(owner,String(body.id));return json({ok:true});}
     if(body.action==="review" && ["claims","excellence"].includes(body.framework)) {

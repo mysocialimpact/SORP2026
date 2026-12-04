@@ -9,14 +9,14 @@ export function isToolPage(pathname: string) {
   const path = normaliseToolPath(pathname);
   if (under(path, "/are-you-sorp-ready"))
     return path !== "/are-you-sorp-ready" && !under(path, "/are-you-sorp-ready/presentation");
-  return under(path, "/ask-sorp/workspace") || under(path, "/charity-impact-reports/review") ||
+  return under(path, "/ask-sorp/workspace") || under(path, "/charity-impact-reports/review") || under(path, "/charity-impact-reports/workspace") ||
     (under(path, "/social-impact-excellence") && path !== "/social-impact-excellence") ||
     under(path, "/my-impact-director/workspace");
 }
 
 export function isToolApi(pathname: string) {
   const path = normaliseToolPath(pathname);
-  return ["/api/impact-report-review", "/api/ask-sorp", "/api/readiness", "/api/published-review",
+  return ["/api/charity-impact-workspace", "/api/impact-report-review", "/api/ask-sorp", "/api/readiness", "/api/published-review",
     "/api/impact-director", "/api/sorp-report-file", "/api/sorp-report-upload",
     "/api/sorp-report-download", "/api/sorp-payments"].some(prefix => under(path, prefix));
 }

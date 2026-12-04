@@ -1,6 +1,5 @@
 "use client";
 
-import { impactDirectorLink } from "@/lib/impact-director-links";
 import Link from "next/link";
 import { ToolLink } from "./tool-link";
 import { isToolPage } from "@/lib/tool-access-policy";
@@ -15,7 +14,7 @@ type AccountResponse = { signedIn?: boolean; progress?: ReadinessProgress };
 function defaultAction(path: string): Action {
   if (path.startsWith("/sample-charity/")) return { label: "Request a free demo", href: "/sample-charity/#request-demo" };
   if (path.startsWith("/ask-sorp/")) return { label: "Ask SORP a question", href: "/ask-sorp/workspace/" };
-  if (path.startsWith("/charity-impact-reports/")) return { label: "Get your free report assessment", href: impactDirectorLink("/review") };
+  if (path.startsWith("/charity-impact-reports/")) return { label: "Get your free report assessment", href: "/charity-impact-reports/#submit-a-report" };
   if (path.startsWith("/social-impact-excellence/")) return { label: "Open Maturity Assessment", href: "/social-impact-excellence/assessment/" };
   if (path.startsWith("/my-impact-director/")) return { label: "Check your AI readiness", href: "/my-impact-director/workspace/#assessment" };
   if (path.startsWith("/accountants-advisers/")) return { label: "Find an accountant", href: "/accountants-advisers/" };

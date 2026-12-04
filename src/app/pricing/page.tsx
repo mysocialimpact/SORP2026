@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const freeTools: Record<string, { outcome: string; copy: string; action: string; anchor?: string }> = {
   "sorp-ready": { outcome: "Get a readiness assessment", copy: "See where your charity stands on SORP 2026 and what to do next. Save your progress and return when you like.", action: "Check your SORP readiness" },
   "ask-sorp": { outcome: "Ask 3 free questions", copy: "Get clear answers with references to the official SORP guidance, from accounting to reporting impact.", action: "Ask a SORP question" },
-  "charity-impact-reports": { outcome: "Get 3 digital reviews from 1 report", copy: "Upload one impact report. Get separate reviews of your claims, how you manage impact, and the report’s design and storytelling.", action: "Review your impact report" },
+  "charity-impact-reports": { outcome: "Choose one free report snapshot", copy: "Choose Claims Code or Excellence for your free snapshot. Paid report reviews cover claims, reporting practice and design.", action: "Review your impact report" },
   "social-impact-excellence": { outcome: "See how you manage impact", copy: "Use the introductory maturity assessment to see what you do well and where to focus next.", action: "Explore Social Impact Excellence" },
   "my-impact-director": { outcome: "Get an AI Readiness snapshot", copy: "Answer 21 questions about how your team uses technology, data and AI. See where you’re ready and what to try next.", action: "Check your AI readiness", anchor: "#ai-readiness" },
 };

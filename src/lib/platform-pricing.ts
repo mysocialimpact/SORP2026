@@ -15,7 +15,7 @@ export const platformPlans = [
     details: [
       "Complete the full SORP readiness journey and keep your result in your account.",
       "Ask three free SORP questions with official references.",
-      "Upload one report for three digital reviews: Social Impact Claims Code, Social Impact Excellence and the Impact Design Review.",
+      "Choose one free impact report snapshot from Claims Code or Excellence. Paid reviews cover all three perspectives, including design.",
       "Use the introductory Social Impact Excellence maturity assessment and its guidance.",
       "Get a free AI Readiness snapshot through My Impact Director.",
       "Save progress and see available products through one basic platform account.",
