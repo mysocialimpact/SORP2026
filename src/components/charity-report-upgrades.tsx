@@ -85,6 +85,7 @@ export function CharityReportUpgrades({id,offers,refresh}: {id:string;offers:Off
     {offers.map(item=><p key={item.tier}><button type="button" disabled={busy || !!session} onClick={()=>void select(item)}>{tierNames[item.tier]} · Suggested {money(item.suggestedPence)}</button></p>)}
     {offer && !session && <form onSubmit={e=>{e.preventDefault();void submit(quote?"checkout":"quote");}}>
       <h3>{tierNames[offer.tier]}</h3>
+      {offer.tier==="human" && <p>Your assigned specialist will be able to read the uploaded report to prepare for your 30-minute consultation. Your written findings will be saved in My reports.</p>}
       <label>Package price in pounds <input type="number" step="0.01" min={offer.minimumPence/100} max={10000} required value={amount} disabled={busy} onChange={e=>{setAmount(e.target.value);setQuote(null);}}/></label>
       {offer.tier==="human" && <label>Meeting time <select required value={slot} disabled={busy} onChange={e=>{setSlot(e.target.value);setQuote(null);}}><option value="">Choose a time</option>{slots.map(s=><option key={s} value={s}>{new Date(s).toLocaleString("en-GB",{timeZoneName:"short"})}</option>)}</select></label>}
       {quote && <p>Package total {money(quote.packageTotal)}. Credit {money(quote.credit)}. Discount {money(quote.discount)}. {quote.depositPence ? <>Deposit due now {money(quote.depositPence)}. Remaining invoice after the consultation {money(quote.due-quote.depositPence)}.</> : <>Due now {money(quote.due)}.</>}</p>}
