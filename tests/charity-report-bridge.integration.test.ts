@@ -23,14 +23,14 @@ test("report requests use the authenticated SORP subject and an action-specific 
     if (url === config.SORP_BACKEND_ORIGIN + "/api/readiness-account") {
       return Response.json({ signedIn, account: { id: "fixture-account-id", name: "Fixture", email: "fixture@example.invalid" } });
     }
-    assert.equal(url, config.SORP_MID_REVIEW_PREVIEW_ORIGIN + "/api/integrations/sorp/v2/review/");
+    assert.equal(url, config.SORP_MID_REVIEW_PREVIEW_ORIGIN + "/api/integrations/sorp/v2/review");
     assert.equal(init?.redirect, "error");
     const headers = new Headers(init?.headers);
     assert.equal(headers.get("cookie"), null);
     const [proof, signature] = headers.get("authorization")!.replace(/^SORP-Review /, "").split(".");
     assert.equal(signature, createHmac("sha256", secret).update(proof).digest("hex"));
     const claims = JSON.parse(Buffer.from(proof, "base64url").toString());
-    assert.deepEqual(claims.actor, { id: "fixture-account-id", authority: "sorp-platform" });
+    assert.deepEqual(claims.actor, { id: "fixture-account-id", authority: "sorp-platform", email: "fixture@example.invalid", name: "Fixture", mailboxVerified: false });
     assert.equal(claims.issuer, "sorp2026");
     assert.equal(claims.audience, "mid-charity-review-v2");
     assert.equal(claims.action, "list");

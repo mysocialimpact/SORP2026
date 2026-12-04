@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportMailboxVerification, CharityReportUpgrades, tierNames, type Offer } from "./charity-report-upgrades";
 import Image from "next/image";
 import styles from "./sorp-impact-intake.module.css";
 import Link from "next/link";
@@ -32,9 +33,7 @@ type PurchasedReport = {
   result: { summary: string; sections: { principle: string; finding: string; uncertainty: string; action: string;
     evidence: Citation[]; criteria?: { id: string; question: string; score: number | null; rationale: string; evidence: Citation[] }[] }[] } | null;
 };
-const tierNames = { advanced: "Advanced AI", ultimate: "Ultimate AI", human: "Human Intelligence" };
-type Offer = { tier: keyof typeof tierNames; suggestedPence: number };
-type Review = { id: string; title: string; framework?: Framework | "document" | null; status: string; error?: string | null; siblings: Sibling[]; result: Result | null; availablePerspectives?: ("claims" | "excellence")[]; purchases?: PurchasedReport[]; offers?: Offer[]; ingestion?: { id: string; status: string; error?: string } };
+type Review = { id: string; title: string; framework?: Framework | "document" | null; status: string; error?: string | null; siblings: Sibling[]; result: Result | null; availablePerspectives?: ("claims" | "excellence")[]; purchases?: PurchasedReport[]; offers?: Offer[]; verified?: boolean; legacyResults?: {framework:Framework;view:Result}[]; human?: {status:string;reviewer_name:string;judgement:string|null;actions:string|null}|null; ingestion?: { id: string; status: string; error?: string } };
 const url = (id: string) => `/charity-impact-reports/workspace/${encodeURIComponent(id)}/`;
 
 export function SorpImpactWorkspace({ id, inline = false }: { id?: string; inline?: boolean }) {
@@ -124,7 +123,7 @@ export function SorpImpactWorkspace({ id, inline = false }: { id?: string; inlin
     {report && (report.framework === "document" || !report.framework) && <>
       {["queued", "running"].includes(report.status) && <p role="status">Preparing your report… <progress aria-label="Report processing" /></p>}
       {report.status === "failed" && <p role="alert">Your report could not be processed. <button disabled={busy} onClick={retry}>Retry saved report</button></p>}
-      <p>Choose a perspective for this report. Your free snapshot covers one available perspective. Paid reviews include all three.</p>
+      {report.availablePerspectives?.length ? <p>Choose a perspective for this report. Your free snapshot covers one available perspective. Paid reviews include all three.</p> : null}
       <div className={styles.perspectives}>{frameworks.map(item => {
         const matches = report.siblings.filter(row => row.framework === item.id);
         const latest = matches[0];
@@ -137,10 +136,13 @@ export function SorpImpactWorkspace({ id, inline = false }: { id?: string; inlin
       })}</div>
     </>}
     {inline && selection && <p><Link href={url(selection)}>Open saved report</Link></p>}
-    {!!report?.offers?.length && <section aria-label="Current report pricing"><h2>Report upgrades</h2>
-      {report.offers.map(offer => <p key={offer.tier}>{tierNames[offer.tier]} · Suggested price {new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(offer.suggestedPence / 100)}</p>)}
-      <Link href="/contact/">Ask about a report upgrade</Link>
-    </section>}
+    {report?.result && report.verified === false && <ReportMailboxVerification refresh={refresh}/>}
+    {report && !!report.offers?.length && <CharityReportUpgrades key={report.id} id={report.id} offers={report.offers} refresh={refresh}/>}
+    {report?.human && <section><h3>Human Intelligence</h3><p>{report.human.reviewer_name} · {report.human.status.replaceAll("_"," ")}</p>
+      {report.human.judgement && <p>{report.human.judgement}</p>}{report.human.actions && <p>{report.human.actions}</p>}</section>}
+    {report?.legacyResults?.map(({framework,view})=><section key={framework}><h3>{frameworks.find(f=>f.id===framework)?.name}</h3>
+      <p>{view.verdict}</p><p>{view.overall ? view.overall.percent + "/100" : view.withheld}</p>
+      {view.priorities.map((p,i)=><p key={i}><strong>{p.title}</strong> {p.detail}</p>)}</section>)}
     {report?.purchases?.map(purchase => <article className={styles.purchase} data-perspective={purchase.framework} key={purchase.tier + purchase.framework}>
       <p>{tierNames[purchase.tier]} · Private assessment</p>
       <h3>{frameworks.find(f => f.id === purchase.framework)?.name}</h3>
@@ -175,14 +177,14 @@ export function SorpImpactWorkspace({ id, inline = false }: { id?: string; inlin
           {!!section.insightPages.length && <small>Report pages: {section.insightPages.join(", ")}</small>}
           {section.insightLimitation && <p>{section.insightLimitation}</p>}
         </li>)}</ul>
-        <h3>Recommendations</h3>
+        {report.result.priorities.length>0 && <h3>Recommendations</h3>}
         <ol>{report.result.priorities.map((action, index) => <li key={index}>
           <strong>{action.title}</strong><p>{action.summary}</p>
           {action.summary !== action.detail && <details><summary>Full recommendation</summary><p>{action.detail}</p></details>}
           {!!action.pages.length && <small>Report pages: {action.pages.join(", ")}</small>}
         </li>)}</ol>
-        <h3>What works</h3><ul>{report.result.strengths.map((item, index) => <li key={index}>{item}</li>)}</ul>
-        <h3>What needs attention</h3><ul>{report.result.opportunities.map((item, index) => <li key={index}>{item}</li>)}</ul>
+        {report.result.strengths.length>0 && <h3>What works</h3>}<ul>{report.result.strengths.map((item, index) => <li key={index}>{item}</li>)}</ul>
+        {report.result.opportunities.length>0 && <h3>What needs attention</h3>}<ul>{report.result.opportunities.map((item, index) => <li key={index}>{item}</li>)}</ul>
       </> : <p role="status">This assessment has no available results yet.</p>}
     </section>}
   </div>;

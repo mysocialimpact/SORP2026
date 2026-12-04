@@ -2,7 +2,7 @@ import { z } from "zod";
 import { platformIdentity } from "@/lib/platform/identity";
 import { independentAuthCutover } from "@/lib/sorp-auth/switch";
 import { AccessError } from "@/lib/access-error";
-import { CHUNK_SIZE, actions, callSharedReviewEngine, charityBridgeConfigured } from "@/lib/impact-review/mid/review-bridge";
+import { CHUNK_SIZE, actions, providerVerifiedMailbox, callSharedReviewEngine, charityBridgeConfigured } from "@/lib/impact-review/mid/review-bridge";
 
 export const maxDuration = 240;
 const headers = { "cache-control": "private, no-store", "x-robots-tag": "noindex" };
@@ -12,7 +12,12 @@ const id = z.uuid();
 const report = z.strictObject({ id });
 const consent = { consent: z.literal(true), qualityConsent: z.boolean() };
 const empty = z.strictObject({});
+const order = z.strictObject({ review: id, tier: z.enum(["advanced", "ultimate", "human"]),
+  chosenPence: z.number().int().min(30).max(1000000).optional(), slot: z.iso.datetime().optional(),
+  promotion: z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,32}$/).optional() });
 const inputs = {
+  "send-code": empty, "confirm-code": z.strictObject({code:z.string().regex(/^[a-f0-9]{24}$/)}),
+  quote: order, checkout: order.extend({ due: z.number().int().min(0).max(1000000) }), order: report, slots: empty,
   begin: z.strictObject({ name: z.string().min(1).max(200), size: z.number().int().min(40).max(50_000_000), consent: z.literal(true) }),
   finish: z.strictObject({ id, ...consent }),
   discard: report,
@@ -50,16 +55,19 @@ async function readUpTo(request: Request, limit: number) {
 export async function POST(request: Request) {
   if (!charityBridgeConfigured()) return rejected(503, "The charity review workspace is not available.");
   const url = new URL(request.url);
+  const hostOrigin = (request.headers.get("x-forwarded-proto") || url.protocol.slice(0, -1)) + "://" + (request.headers.get("host") || url.host);
   const expected = new Set(["https://sorp2026.org", "https://www.sorp2026.org",
-    ...(process.env.VERCEL_ENV !== "production" ? [url.origin] : [])]);
+    ...(process.env.VERCEL_ENV !== "production" ? [hostOrigin] : [])]);
   const requestedOrigin = request.headers.get("origin") || "";
-  if (!expected.has(url.origin) || requestedOrigin !== url.origin ||
+  if (!expected.has(hostOrigin) || requestedOrigin !== hostOrigin ||
     request.headers.get("sec-fetch-site") === "cross-site") return rejected(403, "Please submit from this website.");
   const action = actions.safeParse(url.searchParams.get("action"));
   if (!action.success) return rejected(400, "Choose an available charity review action.");
   try {
-    const identity = await platformIdentity(request.headers.get("cookie") || "");
-    const actor = { id: identity.account.id, authority: independentAuthCutover() ? "sorp-independent" as const : "sorp-platform" as const };
+    const cookie = request.headers.get("cookie") || "";
+    const identity = await platformIdentity(cookie);
+    const actor = { id: identity.account.id, email: identity.account.email, name: identity.account.name.slice(0,120),
+      mailboxVerified: independentAuthCutover() || providerVerifiedMailbox(cookie, identity.account.email), authority: independentAuthCutover() ? "sorp-independent" as const : "sorp-platform" as const };
     const actionName = action.data;
     const isPart = actionName === "part";
     const type = request.headers.get("content-type")?.split(";")[0];
