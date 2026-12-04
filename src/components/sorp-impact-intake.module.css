@@ -8,3 +8,31 @@
 .intake button:focus-visible, .intake input:focus-visible, .intake a:focus-visible { outline: 2px solid #1b5163; outline-offset: 3px; }
 .choice { min-height: 44px; padding: .5rem 1rem; background: #fff; border: 1px solid #766653; color: #262327; cursor: pointer; }
 .candidate { display: block; }
+
+.intake { margin-block: 2rem 1rem; scroll-margin-top: 9rem; border-top: 4px solid #dca731; }
+.intake > h2, .workspace > :is(h1,h3) {
+  margin: 0;
+  color: #242329;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: -.05em;
+  line-height: 1.08;
+}
+.saved { padding-block: clamp(2rem, 6vw, 5rem); }
+.workspace { display: grid; gap: 1.25rem; min-width: 0; overflow-wrap: anywhere; line-height: 1.55; }
+.workspace nav { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.workspace a { color: inherit; text-underline-offset: .25em; font-weight: 600; }
+.workspace button { min-height: 44px; padding: .55rem 1rem; background: white; border: 1px solid #75694e; color: #242329; cursor: pointer; }
+.workspace button:focus-visible, .workspace a:focus-visible { outline: 3px solid #d74719; outline-offset: 4px; }
+.workspace :is(h2,h3,h4,p) { margin-block: 0 .65rem; }
+.workspace p { max-width: 70ch; }
+.workspace progress, .intake progress { width: min(100%, 24rem); accent-color: #845e11; }
+.perspectives { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem),1fr)); }
+.perspectives article, .purchase { padding: clamp(1rem, 2.5vw, 2rem); background: #fffdf8; border: 1px solid #24232928; border-top: 4px solid var(--lens-colour); }
+.workspace [data-perspective=claims] { --lens-colour: #f50068; }
+.workspace [data-perspective=excellence] { --lens-colour: #ed6e08; }
+.workspace [data-perspective=report] { --lens-colour: #d93e31; }
+.perspectives article { display: grid; align-content: space-between; justify-items: start; gap: 1rem; }
+.perspectives h2 { display: grid; gap: .8rem; font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.18; }
+.workspace img { object-fit: contain; vertical-align: middle; }
+.workspace details { margin-block: 1rem; }

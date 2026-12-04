@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -55,6 +57,16 @@ try {
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
     const navigations = [];
     const starts = [];
+    const captures = [];
+    async function capture(step, locator) {
+      const dir = process.env.SORP_LOCAL_EVIDENCE_DIR;
+      if (!dir) return;
+      await mkdir(dir, {recursive:true});
+      const filename = label + "-" + step + ".png";
+      await locator.scrollIntoViewIfNeeded();
+      await page.screenshot({path:join(dir, filename), animations:"disabled"});
+      captures.push({step, url:page.url(), filename});
+    }
     let uploaded = false, polls = 0;
     page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations.push(frame.url()); });
     const noSession = await page.request.post(new URL("/api/charity-impact-workspace/?action=list", base).href, { data: {} });
@@ -108,6 +120,7 @@ try {
         target.dispatchEvent(new DragEvent("drop", {dataTransfer:transfer, bubbles:true, cancelable:true}));
       }, [...file.buffer]);
     }
+    await capture("upload", page.getByText("Selected: example.pdf"));
     await page.getByLabel(/I have permission/).check();
     await page.getByRole("button", {name:/Continue to my assessments/}).click();
     const intake = page.locator("#submit-a-report");
@@ -116,15 +129,24 @@ try {
     assert.deepEqual(starts, []);
     await intake.getByRole("button", {name:lens === "claims" ? "Start Social Impact Claims Code" : "Start Social Impact Excellence"}).click();
     await intake.getByRole("progressbar").waitFor();
+    await capture("progress", intake.getByRole("progressbar"));
     await intake.getByText("Fixture snapshot complete").waitFor();
+    await capture("results", intake.getByText("Fixture snapshot complete"));
     for (const f of ["claims", "excellence", "report"]) await intake.getByText("Fixture paid result for " + f).waitFor();
     assert.deepEqual(starts, [{id:doc,framework:lens}]);
     await intake.getByRole("link", {name:"My saved reports"}).click();
-    await page.getByRole("link", {name:"Fixture snapshot"}).click();
+    const saved = page.getByRole("link", {name:"Fixture snapshot"});
+    await capture("history", saved);
+    await saved.click();
     await page.waitForURL(url => url.pathname === root + "workspace/" + review + "/");
     await page.getByText("Fixture snapshot complete").waitFor();
     assert.ok(navigations.every(url => new URL(url).origin === base.origin));
     assert.deepEqual(await page.locator('a[href*="myimpactdirector.com"]').allTextContents(), []);
+    if (process.env.SORP_LOCAL_EVIDENCE_DIR) {
+      await writeFile(join(process.env.SORP_LOCAL_EVIDENCE_DIR, label + "-urls.json"), JSON.stringify({
+        environment:"Local disposable account and simulated report responses", navigations, captures
+      }, null, 2));
+    }
     await page.close();
     console.log(label + " local fixture passed: SORP sign-in, return, PDF, single selected start, inline progress, three receipt-result displays, history and deep link");
   }

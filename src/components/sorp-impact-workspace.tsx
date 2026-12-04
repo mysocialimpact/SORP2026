@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import styles from "./sorp-impact-intake.module.css";
 import Link from "next/link";
 import { signInHref } from "@/lib/account-navigation";
 import { useEffect, useState } from "react";
@@ -105,8 +106,8 @@ export function SorpImpactWorkspace({ id, inline = false }: { id?: string; inlin
   const framework = frameworks.find(x => x.id === report?.framework);
 
 
-  return <>
-    <nav aria-label="Charity Impact Reports"><Link href="/charity-impact-reports/#submit-a-report">← Submit a report</Link>{id && <> · <Link href="/charity-impact-reports/workspace/">My saved reports</Link></>} · <Link href="/dashboard/">My account</Link></nav>
+  return <div className={styles.workspace}>
+    <nav aria-label="Charity Impact Reports">{!inline && <Link href="/charity-impact-reports/#submit-a-report">← Submit a report</Link>}{id && <Link href="/charity-impact-reports/workspace/">My saved reports</Link>}<Link href="/dashboard/">My account</Link></nav>
     <Heading>{report?.title ?? (id ? "Your charity impact review" : "My saved charity reports")}</Heading>
     {message && <p role="alert">{message} <button onClick={refresh}>Check again</button> · <Link href={signInHref(selection ? url(selection) : "/charity-impact-reports/workspace/")}>Sign in again</Link></p>}
     {!id && !list && !message && <p role="status">Opening your reports…</p>}
@@ -124,23 +125,23 @@ export function SorpImpactWorkspace({ id, inline = false }: { id?: string; inlin
       {["queued", "running"].includes(report.status) && <p role="status">Preparing your report… <progress aria-label="Report processing" /></p>}
       {report.status === "failed" && <p role="alert">Your report could not be processed. <button disabled={busy} onClick={retry}>Retry saved report</button></p>}
       <p>Choose a perspective for this report. Your free snapshot covers one available perspective. Paid reviews include all three.</p>
-      {frameworks.map(item => {
+      <div className={styles.perspectives}>{frameworks.map(item => {
         const matches = report.siblings.filter(row => row.framework === item.id);
         const latest = matches[0];
-        return <article key={item.id}>
+        return <article data-perspective={item.id} key={item.id}>
           <h2><Image src={item.logo} alt="" width={45} height={45} /> {item.name}</h2>
           {latest ? <Link href={url(latest.id)}>{latest.has_result ? "View results" : "View progress"}</Link>
             : item.id !== "report" && report.availablePerspectives?.includes(item.id) ? <button type="button" disabled={busy} onClick={() => start(item.id)}>Start {item.name}</button>
             : <Link href="/charity-impact-reports/#reports-support">Review options and support</Link>}
         </article>;
-      })}
+      })}</div>
     </>}
     {inline && selection && <p><Link href={url(selection)}>Open saved report</Link></p>}
     {!!report?.offers?.length && <section aria-label="Current report pricing"><h2>Report upgrades</h2>
       {report.offers.map(offer => <p key={offer.tier}>{tierNames[offer.tier]} · Suggested price {new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(offer.suggestedPence / 100)}</p>)}
       <Link href="/contact/">Ask about a report upgrade</Link>
     </section>}
-    {report?.purchases?.map(purchase => <article key={purchase.tier + purchase.framework}>
+    {report?.purchases?.map(purchase => <article className={styles.purchase} data-perspective={purchase.framework} key={purchase.tier + purchase.framework}>
       <p>{tierNames[purchase.tier]} · Private assessment</p>
       <h3>{frameworks.find(f => f.id === purchase.framework)?.name}</h3>
       {purchase.status === "ready" && purchase.result ? <>
@@ -184,5 +185,5 @@ export function SorpImpactWorkspace({ id, inline = false }: { id?: string; inlin
         <h3>What needs attention</h3><ul>{report.result.opportunities.map((item, index) => <li key={index}>{item}</li>)}</ul>
       </> : <p role="status">This assessment has no available results yet.</p>}
     </section>}
-  </>;
+  </div>;
 }

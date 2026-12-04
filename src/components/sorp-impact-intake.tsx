@@ -120,7 +120,7 @@ export function SorpImpactIntake() {
 
   const destination = "/charity-impact-reports/#submit-a-report";
   return <section id="submit-a-report" aria-labelledby="charity-intake-title" className={styles.intake}>
-    <h2 id="charity-intake-title">Choose your report.</h2>
+    <h2 id="charity-intake-title">{reportId ? "Your report review." : "Choose your report."}</h2>
     {auth === "loading" && <p role="status">Checking your SORP account…</p>}
     {auth === "error" && <p role="alert">Your account could not be checked. <button onClick={() => setAttempt(n => n + 1)}>Try again</button></p>}
     {auth === "signed-out" && <><p>Sign in to upload a PDF and return to your private results.</p>
@@ -155,7 +155,12 @@ export function SorpImpactIntake() {
         {busy && source === "upload" && <progress value={progress || undefined} max={100} aria-label="Upload progress" />}
       </form>
     </>}
-    {reportId && <SorpImpactWorkspace id={reportId} inline />}
-    {error && <p role="alert">{error}</p>}
+    {reportId && <><SorpImpactWorkspace id={reportId} inline />
+      <button type="button" className={styles.choice} onClick={() => {
+        transfer.current = null;
+        setReportId(null); setFile(null); setConsent(false); setProgress(0);
+        setCandidates(null); setSelected(null); setQuery(""); setError("");
+      }}>Choose another report</button></>}
+    {error && <p role="alert">{error} <Link href={signInHref(destination)}>Return to SORP sign-in</Link></p>}
   </section>;
 }
